@@ -38,7 +38,7 @@ fusing the floating-point operations whose exactness is proved in Lemma C1 of `p
 The memory use is small (a few hundred MB at X = 10^15). Timings of our runs on an Apple
 M5 Pro: `sweep` with 14 threads X = 10^12 in 24 s, 10^13 in 4.4 min, 10^14 in 44 min
 (logs `data/raw/sweep_X.log`, not published); `verify_sweep` with 13 threads X = 10^12 in
-2 min, 10^13 in 21 min, 10^14 in about 4 h (`data/verification.log`).
+2 min, 10^13 in 21 min, 10^14 in 3.5 h (`data/verification.log`).
 
 ## Theory and heuristics
 

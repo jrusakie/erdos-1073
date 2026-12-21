@@ -60,7 +60,8 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 - **Con g(p) ≤ 3p^{2/3}** (Lema 8, hoy Lema 6; prueba propia con constante explícita), la constante baja
   de 0,8561 a **c = Σ_s I_s(3/(3s+2)) = 0,5925…**. La versión sin el Hecho 7 da 2,4333….
 - **Observación general:** g(p) ≤ p^{o(1)} implicaría A(x) = o(x/log x).
-- Pendiente: segunda revisión adversarial de la nueva §2.
+- Pendiente: segunda revisión adversarial de la nueva §2 (hecha: véase «Segunda revisión
+  adversarial»).
 
 ### Heurística y distribución de g(p)
 - `code/model.c` es una implementación propia del modelo de Jain. Datos frente a modelo:
@@ -266,4 +267,14 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   Bonferroni deja 0,027 < 0,05, así que la lectura de fluctuación se apoya en el rango mayor y
   en el p-valor conjunto; docstrings de `Stewart.lean` (recompilado: LEAN OK); fila de
   `check_lean.sh`; tiempo de `model_naive`; dos erratas de este diario. El tiempo de 10¹⁴ del
-  verificador se anotará cuando termine.
+  verificador queda en la sección siguiente.
+
+### Verificación independiente hasta 10¹⁴
+- `verify_sweep` v3 a 10¹⁴: IDÉNTICO al barrido principal (2 144 567 pares, mismo SHA-256 de
+  las líneas de datos). Procesó 1 638 923 764 566 primos, exactamente π((10¹⁴−1)/2) − 1 según
+  `prime_counts.c`. Tardó 12 512 s (3,5 h) con 13 hilos. Con esto, la lista de pares está
+  confirmada por dos programas independientes en todas las potencias de diez de 10⁹ a 10¹⁴.
+- Fuerza bruta (`brute.c`, desde la definición) a 10¹⁰: idéntica, 4 562 compuestos y todos sus
+  testigos (1 798 s con 13 hilos).
+- Comprobaciones 7 y 8 de `COMPROBACIONES.md`, ejecutadas tal como están escritas (4 hilos):
+  `A(100000000) = 719` e `IDENTICAL`, en menos de un segundo cada una.

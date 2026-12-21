@@ -584,7 +584,7 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
      reports the number of primes processed. That number must be π((X−1)/2) − 1, which
      `code/prime_counts.c` computes independently by Lucy_Hedgehog's method: 26 355 866,
      234 954 222, 2 119 654 577, 19 308 136 141, 177 291 661 648 and 1 638 923 764 566 for
-     X = 10^9, …, 10^14; the counts reported up to 10^13 are exactly these. (Its version 1, a slow
+     X = 10^9, …, 10^14; the counts it reported are exactly these. (Its version 1, a slow
      reference version, was rewritten for speed; an intermediate version had an off-by-one
      error at block boundaries that processed some primes twice, and was caught because its
      pair list differed from `sweep.c` at 10^12. Version 1 and the final version both give
@@ -606,11 +606,11 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   | X | pairs (n, q) | A(X) | independent stage 1 | brute force | every u certified |
   |---|---|---|---|---|---|
   | 10^9 | 10 738 | 1 837 | identical | identical | — |
-  | 10^10 | 30 529 | 4 562 | identical | [[B10]] | — |
+  | 10^10 | 30 529 | 4 562 | identical | identical | — |
   | 10^11 | 87 506 | 11 602 | identical | — | — |
   | 10^12 | 251 637 | 29 985 | identical | — | — |
   | 10^13 | 732 657 | 78 773 | identical | — | all 78 773 |
-  | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | all 211 588 |
+  | 10^14 | 2 144 567 | 211 588 | identical | — | all 211 588 |
 
   ("Identical": the two pair lists, data lines only, have the same SHA-256, and the verifier's
   prime count is π((X−1)/2) − 1; every run, including the superseded ones, is in

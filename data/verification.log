@@ -35,6 +35,7 @@ v3        X=10^10 primes=234954222 pairs=30529 main=87a235d0a438b9d8 verify=87a2
 v3        X=10^11 primes=2119654577 pairs=87506 main=0738b2837b3e95e6 verify=0738b2837b3e95e6 -> IDENTICAL (12 s, 13 threads)
 v3        X=10^12 primes=19308136141 pairs=251637 main=cf5e46ed85caeb26 verify=cf5e46ed85caeb26 -> IDENTICAL (122 s, 13 threads)
 v3        X=10^13 primes=177291661648 pairs=732657 main=aaa3c12cc1547c1a verify=aaa3c12cc1547c1a -> IDENTICAL (1232 s, 13 threads)
+v3        X=10^14 primes=1638923764566 pairs=2144567 main=da3640eeac41943e verify=da3640eeac41943e -> IDENTICAL (12512 s, 13 threads)
 
 ## 2. Brute force from the definition (brute.c)
 #
@@ -45,6 +46,7 @@ X=10^6    u=131  list=97143cd4f5bb48bb brute=97143cd4f5bb48bb -> IDENTICAL
 X=10^8    u=719  list=1336ea9e91158ffb brute=1336ea9e91158ffb -> IDENTICAL
 X=2*10^8  u=960  list=766cc69ce5da4320 brute=766cc69ce5da4320 -> IDENTICAL
 X=10^9    u=1837 list=2e410711fde08ead brute=2e410711fde08ead -> IDENTICAL (62 s, 13 threads)
+X=10^10   u=4562 list=cf059aaff6484ee2 brute=cf059aaff6484ee2 -> IDENTICAL (1798 s, 13 threads)
 
 ## 3. Certificates of the final tables (check_table.c)
 

@@ -20,8 +20,9 @@ labelled proved, cited, heuristic, computed or formal.
    211 588 composite u < 10^14, their witnesses and factorizations (`data/`). For example
    A(10^12) = 29 985, A(10^13) = 78 773 and A(10^14) = 211 588. The list agrees with Jain's
    list below 10^12, with the OEIS b-files and with the values certified by
-   erdosproblemaday.com. The pair lists of the main program are reproduced by an independent
-   implementation, and every listed u is re-certified with exact arithmetic.
+   erdosproblemaday.com. The pair lists of the main program are reproduced exactly by an
+   independent implementation at every power of ten up to 10^14, and every listed u is
+   re-certified with exact arithmetic.
 3. **Heuristics (§4).** The Beeren–Harvey–Trudgian model, transferred to
    g(p) = #{1 ≤ n < p : p | n!+1}, is tested against the exact g(p) for all 664 579 primes
    below 10^7; the data also reproduce their published Table 2 exactly up to 10^7. Our
