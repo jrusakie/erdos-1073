@@ -287,7 +287,8 @@ Véase 1.4. [I] Su prueba de (3) es la cota elemental de Legendre: los u ≥ √
   - Conjetura 1: para p ≡ 3 (mod 4), la proporción de p con ((p−1)/2)! ≡ 1 tiende a ½.
   - Conjetura 2: "The proportion of primes for which (1) has no nontrivial solutions is (3/4)e^{−3/4} ≈ 0.3542749."
   - Literal: "yet another cautionary tale about the dangers of heuristic probabilistic reasoning in number theory".
-  - [I] Como (p−1)···(p−r) ≡ (−1)^r r!, sus soluciones son las n = p−1−r con n! ≡ +1. Por la reflexión de Wilson, las soluciones pares de n! ≡ −1 se corresponden con soluciones impares de m! ≡ +1, así que este trabajo está ligado directamente a g(p).
+  - [I] Como (p−1)···(p−r) ≡ −1/(p−1−r)!, sus soluciones son las n = p−1−r con n! ≡ +1. Por la reflexión de Wilson (n ↦ p−1−n conserva la paridad), las soluciones **pares** de n! ≡ −1 se corresponden con las soluciones **pares** de m! ≡ +1, así que este trabajo está ligado directamente a g(p). *(Corregido el 21-12-2026: la primera versión de esta nota decía «impares», lo que es falso; lo detectó la revisión 2, `notes/review_proof_2.md`, problema 1.)*
+  - Consecuencia: su modelo (conjeturas 1–3, con Pois(1/4), Pois(1/2) y el término Bernoulli(1/2) del índice central) es exactamente la ley que proponemos para g(p) − 1; `proof.md` §4.3 lo presenta como el modelo de BHT trasladado a g(p) (observación 4.3).
 - **OEIS A238532** (número de soluciones de k! ≡ −1 (mod n) para n general) [P]: "Values 1..9 occur for the first time at n = 2, 7, 23, 59, 227, 401, 71, 3643, 62939".
 - **Jain:** las medias 1,002 y 1,497 citadas en §3.2. [P]
 

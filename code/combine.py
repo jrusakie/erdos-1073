@@ -7,7 +7,7 @@ n*q < X, v = q-adic valuation of n!+1 capped at max{a : q^a < X}).
 
 Output: every composite u < X that divides n!+1 for some n, with all its witnesses n.
 
-Correctness (proof.md, Lemma 1 and Lemma 6): if u < X is composite and u | n!+1, then
+Correctness (proof.md, Lemma 1 and section 5): if u < X is composite and u | n!+1, then
 each prime power q^e || u satisfies q > n, n < X/q and q^e < X, so (n, q, v) with
 v >= e is in the pair file.  Hence u is a product of prime powers listed for the same
 n, and enumerating those products recovers every u.  Conversely every product we

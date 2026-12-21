@@ -2,14 +2,15 @@
 """
 constants.py -- numerical values of the constants in Theorem 1 of proof.md.
 
-If M(p) = #{1 <= n <= p-1 : p | n!+1} satisfies M(p) <= C p^theta, the method of
-proof.md section 2 gives  A(x) <= (c(theta) + o(1)) x / log x  with
+If g(p) = #{1 <= n <= p-1 : p | n!+1} satisfies G(Y) = sum_{p<Y} g(p) <= C Y^(1+theta)
+(for instance if g(p) <= C p^theta for all p), the method of proof.md section 2 gives
+A(x) <= (c(theta) + o(1)) x / log x  with
 
     c(theta)   = sum_{s>=2} I_s(1/(s+theta))                                 (sharp form)
     c_e(theta) = sum_{s>=2} (s+theta) * log((s+theta)/2)^(s-1) / (s-1)!       (elementary form)
 
-theta = 1   : trivial bound M(p) <= p-1                (c0 and c1 of the first draft)
-theta = 2/3 : M(p) <= 3 p^(2/3), Lemma 8 of proof.md   (Theorem 1)
+theta = 1   : trivial bound g(p) <= p-1                (c0 and c1 of the first draft)
+theta = 2/3 : g(p) <= 3 p^(2/3), Lemma 6 of proof.md   (Theorem 1)
 theta = 1/2 : shown only for comparison (not proved here)
 
 I_s(alpha) is the density (in units of x/log x) of integers u <= x with exactly s prime

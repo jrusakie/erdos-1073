@@ -1,269 +1,570 @@
-# Erdős Problem #1073 — statements and proofs
+# Erdős Problem #1073: an upper bound A(x) ≤ (c + o(1)) x/log x with c = 0.59255…, exact values of A(x) up to 10^14, and the distribution of n! ≡ −1 (mod p)
 
-Every step is labelled **[proved]** (complete proof here), **[cited]** (standard result,
-reference given) or **[heuristic]** (not a proof). Computational claims are in §5 and
-are reproducible with the code in `code/`.
+Every statement is labelled **[proved]** (complete proof here), **[cited]** (published result,
+reference given), **[heuristic]** (not a proof), **[computed]** (reproducible with `code/`,
+see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the two
+previous drafts are `notes/review_proof_1.md` and `notes/review_proof_2.md`; the working
+diary is `RESEARCH.md`.
 
-## 0. Notation and the question
+## 0. The question, prior work, and what is new
 
 For x ≥ 1 let
 
   A(x) = #{ u < x : u composite, u | n!+1 for some integer n ≥ 0 }.
 
 This is `Erdos1073.A` in google-deepmind/formal-conjectures
-(`{u | u.Composite ∧ ∃ n, n ! + 1 ≡ 0 [MOD u] ∧ u < x}.ncard`).
-Erdős asked whether A(x) ≤ x^{o(1)} (erdosproblems.com/1073, reference [HaSu02]).
+(`{u | u.Composite ∧ ∃ n, n ! + 1 ≡ 0 [MOD u] ∧ u < x}.ncard`). Erdős asked whether
+A(x) ≤ x^{o(1)} (Problem F* of [HS02]; erdosproblems.com/1073; OEIS A256519).
 
-A *witness* for u is an n with u | n!+1. For an integer u ≥ 2, P⁻(u) and P⁺(u) are
-its least and largest prime factors, Ω(u) the number of prime factors counted with
-multiplicity, ω(u) the number of distinct prime factors, τ(u) the number of divisors.
-L = log x. All logarithms are natural.
+A *witness* for u is an n with u | n!+1. For an integer u ≥ 2, P⁻(u) is its least prime
+factor, Ω(u) (resp. ω(u)) the number of prime factors with (resp. without) multiplicity, τ(u)
+the number of divisors. For a prime p let
 
-Previously known (the site's report, erdosproblemaday.com/report/1073):
-A(x) ≤ (1+o(1)) x/loglog x and A(x) ≥ (1−o(1)) log x/(loglog x)².
+  g(p) = #{1 ≤ n ≤ p−1 : p | n!+1}
 
-**Summary of what is new here.**
+(the function g of [HS02, Problems C and D]) and G(Y) = Σ_{p<Y} g(p). L = log x; all
+logarithms are natural.
 
-1. **Theorem 1 [proved]:** A(x) ≤ (c₀ + o(1)) x/log x with c₀ = 0.8562…; with a
-   fully elementary proof, A(x) ≤ (c₁ + o(1)) x/log x with c₁ = 3.4890….
-   This improves x/loglog x by a factor of order log x/loglog x.
-2. **Proposition 3 [proved]:** a clean conditional statement. If the primes q dividing
-   numbers (p−1)!+1 with p < q prime are not extremely rare (at least y^δ pairs with
-   q ≤ y), then A(x) ≤ x^{o(1)} is false; under an average equidistribution hypothesis
-   for (p−1)! mod q, A(x) ≥ (4 − o(1)) √x/(log x)².
-3. **Heuristic [heuristic]:** A(x) ~ 16 √x/(log x)², i.e. A(x) = x^{1/2+o(1)}, so
-   the expected answer to Erdős's question is **no**.
-4. **Computation [verified by independent methods]:** the exact value of A(x) for all
-   x ≤ 10^14 (see §5), extending the previous record x = 2·10^8.
+**Prior work** (literature survey: `notes/literature.md`).
+* [HS02] (Hardy–Subbarao 2002) states the question; no bounds.
+* The working report of erdosproblemaday.com (28 Jul 2026, AI-generated, status PARTIAL)
+  claims A(x) ≤ (1+o(1)) x/loglog x and A(x) ≥ (1−o(1)) log x/(loglog x)², and certifies
+  the values of A(x) up to 2·10^8.
+* B. Jain's preprint [Ja26] (Zenodo, 12 Dec 2026, not peer reviewed, written with an AI
+  system) proves A(x) ≪ x/√(log x · loglog x) and A(x) ≥ π(log x/loglog x) − 2, lists all
+  29 985 composite u < 10^12 with their witnesses, and conjectures
+  A(x) ~ (16+2√2) √x/(log x)² from a model with three deterministic families of witnesses
+  (his Conjecture 5.2). He notes that his method cannot go below x/log x.
+* OEIS A256519: b-files with all terms below 10^10 and with the first 10 000 terms (up to
+  7.0·10^10); a pending edit (16 Dec 2026, not verified) gives counts up to 10^13.
+* Factorials modulo p: for λ ≢ 0, the number of n in an interval of length N with
+  n! ≡ λ (mod p) is O(N^{2/3}): Stewart's thesis [St76, Th. 7.5] for the whole range (as
+  quoted in [St04]), [St04, Lemma 3] for intervals and λ = −1, [GLS04, Theorem 12] for
+  intervals and all λ.
+* Beeren, Harvey and Trudgian [BHT13] studied the companion congruence n! ≡ +1 (mod p), in
+  the form (p−1)(p−2)⋯(p−r) ≡ −1. They proposed a probabilistic model built on the pairing
+  structure of Lemma 3 below, conjectured the limiting distribution of the number of
+  solutions (their Conjectures 1–3), and compared it with all primes below 10^8.
+
+**What is new here.**
+1. **Theorem 1 [proved]:** A(x) ≤ (c + o(1)) x/log x with
+   c = Σ_{s≥2} I_s(3/(3s+2)) = 0.592551…. This improves [Ja26] by a factor ≍ √(log x/loglog x)
+   and reaches the x/log x barrier of [Ja26, Remark 3.2]. With only the prime number theorem
+   and Mertens' theorem (without the classical density result Fact 7), the same proof gives
+   the constant 2.433326…. The new ingredient is Lemma 5, which counts the u through their
+   least prime factor and a witness; it is combined with the O(p^{2/3}) bound for g(p)
+   (Lemma 6). More generally G(Y) ≪ Y^{1+θ} gives a constant c(θ) with c(θ) → 0 as θ → 0,
+   so G(Y) ≤ Y^{1+o(1)} would give A(x) = o(x/log x) (Remark 2.3.1).
+2. **Computation [computed]:** the exact value of A(x) for all x ≤ 10^14, with the complete
+   list of the 211 588 composite u < 10^14 that divide some n!+1, their witnesses and
+   factorizations. Below 10^12 the list is identical to [Ja26] (same u, same witnesses), and
+   up to 7.0·10^10 to the OEIS b-files; A(10^13) = 78 773 agrees with the pending OEIS edit.
+   New: the complete list in (10^12, 10^13], an independent confirmation of A(10^13), and
+   everything in (10^13, 10^14], for example A(10^14) = 211 588. §5 says which ranges are
+   confirmed by which independent check.
+3. **Heuristic [heuristic] and data [computed]:** by Lemma 3 the even witnesses of
+   n! ≡ −1 (mod p) correspond bijectively to the even solutions of n! ≡ +1 (Remark 4.3), so
+   the model of [BHT13] transfers to g(p): g(p) = 1 + B + 2·Pois(1/4) + Pois(1/2) in
+   distribution, with B ~ Bernoulli(1/2) if p ≡ 3 (mod 4) and B = 0 if p ≡ 1 (mod 4). This is
+   a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
+   values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
+   model's finite-x prediction is within 1.2 % of A(x) for 10^9 ≤ x ≤ 10^14 (§4.2).
+4. **Lean 4 / Mathlib [formal]:** Lemmas 1 and 3 with their consequences, a verified decision
+   procedure, A(10^4) = 28 evaluated by the kernel, and 960 ≤ A(2·10^8) from 960
+   kernel-checked certificates, all stated for `Erdos1073.A` of formal-conjectures (§6).
 
 ## 1. Elementary lemmas
 
-**Lemma 1 (witnesses are small) [proved].** If u | n!+1 and p | u is prime, then p > n.
-Hence every witness n of a composite u satisfies n < P⁻(u) ≤ √u.
+**Lemma 1 (witnesses are small) [proved; formal].** If u | n!+1 and p | u is prime, then
+p > n. Hence every witness n of a composite u satisfies n < P⁻(u) ≤ √u.
 
 *Proof.* If p ≤ n then p | n!, so p | (n!+1) − n! = 1. ∎
 
-**Lemma 2 (few prime factors) [proved].** For n ≥ 2, ω(n!+1) ≤ n − 1.
+**Lemma 2 (few prime factors) [proved].** For n ≥ 2, Ω(n!+1) ≤ n − 1.
 
-*Proof.* By Lemma 1 every prime factor is ≥ n+1, so (n+1)^{ω(n!+1)} ≤ n!+1. And
-n!+1 ≤ (n+1)^{n−1} for n ≥ 2: equality 3 = 3 at n = 2, and
+*Proof.* By Lemma 1 every prime factor is ≥ n+1, so (n+1)^{Ω(n!+1)} ≤ n!+1, and
+n!+1 ≤ (n+1)^{n−1} for n ≥ 2: equality 3 = 3 at n = 2, and inductively
 (n+1)!+1 ≤ (n+1)(n!+1) ≤ (n+1)^n ≤ (n+2)^n. ∎
 
-(For n ∈ {0, 1}, n!+1 = 2 has no composite divisor, so only n ≥ 2 matters.)
+If u ≥ 4 divides n!+1 then n ≥ 2, since 0!+1 = 1!+1 = 2.
 
-**Lemma 3 (Wilson reflection) [proved].** Let p be prime, 0 ≤ n ≤ p−1 and j = p−1−n.
-Then n!·j! ≡ (−1)^{j+1} (mod p). Consequently
+**Lemma 3 (Wilson reflection) [proved; formal].** Let p be prime, 0 ≤ n ≤ p−1 and
+j = p−1−n. Then n!·j! ≡ (−1)^{j+1} (mod p). Consequently
 
   p | n!+1  ⟺  j! ≡ (−1)^j (mod p)  ⟺  j = 0 or p | D_j,  where D_j = j! − (−1)^j.
 
-*Proof.* (p−1)! = n! · ∏_{i=n+1}^{p−1} i ≡ n! · ∏_{k=1}^{j} (−k) = (−1)^j n! j! (mod p),
-and (p−1)! ≡ −1 by Wilson's theorem. Since j! is invertible mod p,
-n! ≡ −1 ⟺ (−1)^j·(−1)·j! ≡ −1 ⟺ j! ≡ (−1)^j. For j ≥ 1 this says p | D_j; for
-j = 0 it always holds. ∎
+*Proof.* (p−1)! = n!·∏_{i=n+1}^{p−1} i ≡ n!·∏_{k=1}^{j}(−k) = (−1)^j n! j! (mod p), and
+(p−1)! ≡ −1 (Wilson). Since j! is invertible mod p, n! ≡ −1 ⟺ j! ≡ (−1)^j. ∎
 
-**Corollary 4 [proved].** For primes p < q: pq | (p−1)!+1 ⟺ q | D_{q−p}.
-In particular every pair of primes p < q with q | D_{q−p} gives a composite member
-u = pq of the set counted by A, with witness p − 1.
+Three consequences, used in §4 (also in [Ja26, Lemma 2.4] and, for n! ≡ +1, in
+[BHT13, Lemma 1]):
+* (n = p−1) p | (p−1)!+1 for every prime p (Wilson).
+* (middle) For odd p and n = j = (p−1)/2: (n!)² ≡ (−1)^{(p+1)/2}. If p ≡ 1 (mod 4) then
+  (n!)² ≡ −1, so p ∤ n!+1. If p ≡ 3 (mod 4) then n! ≡ ±1; by Mordell [Mo61] the sign is −1
+  exactly when h(−p) ≡ 1 (mod 4) (p > 3).
+* (pairs) For odd p: if n is odd and n! ≡ −1 then j! ≡ (−1)^j = −1; if n is even and
+  n! ≡ −1 then j! ≡ +1. So the odd witnesses n ≠ (p−1)/2 come in pairs {n, p−1−n}, and of two
+  distinct even indices n, p−1−n at most one is a witness. (For p ≡ 3 (mod 4) the middle index
+  (p−1)/2 is odd and is its own partner.)
 
-*Proof.* p | (p−1)!+1 by Wilson. Apply Lemma 3 to q and n = p−1, so j = q−p. ∎
+**Corollary 4 [proved].** For primes p < q: pq | (p−1)!+1 ⟺ q | D_{q−p}. Every such pair
+gives a member u = pq of the set counted by A, with witness p−1.
+
+*Proof.* p | (p−1)!+1 by Wilson; apply Lemma 3 to q with n = p−1, j = q−p. ∎
 
 D_1 = 2, D_2 = 1, D_3 = 7, D_4 = 23, D_5 = 11², D_6 = 719, D_7 = 71², D_8 = 23·1753.
 Example: D_4 = 23 and 23 − 4 = 19 is prime, so 19·23 = 437 divides 18!+1 (437 is the
-fourth term of OEIS A256519, after 25 = 5², 121 = 11², 169 = 13²).
+fourth term of A256519, after 25 = 5², 121 = 11², 169 = 13²).
 
 ## 2. Upper bound
 
-For a composite u with prime factors q₁ ≥ q₂ ≥ … ≥ q_s (with multiplicity, s = Ω(u)) and
-1 ≤ k < s put
+### 2.1 Counting through the least prime factor
 
-  m_k(u) = q_{k+1} q_{k+2} ⋯ q_s     (u divided by its k largest prime factors).
+**Lemma 5 [proved].** Let s ≥ 2 and Y ≥ 2. Let H_s(Y) be the number of composite u that
+have a witness, with Ω(u) = s and P⁻(u) < Y. Then
 
-Note m_k(u) ≥ q_s = P⁻(u), and m_{s−1}(u) = P⁻(u).
+  H_s(Y) ≤ Σ_{p < Y, p prime} g(p) · C(p+s−4, s−1).
 
-**Lemma 5 (top-k counting lemma) [proved].** Let k ≥ 1 and Y ≥ 2 be integers and let
-G_k(Y) be the set of composite u that have a witness, with Ω(u) > k and m_k(u) < Y.
+No bound on the size of u is needed.
+
+*Proof.* Fix such a u, let p = P⁻(u) and fix a witness n of u. By Lemma 1, n < p, and n ≥ 2
+because u ≥ 4. Since p | n!+1, n is one of the g(p) integers counted by g(p). The other s−1
+prime factors of u, with multiplicity, form a multiset of size s−1 of primes dividing n!+1.
+By Lemma 2 at most n−1 ≤ p−2 primes divide n!+1, so there are at most
+C((p−2)+(s−1)−1, s−1) = C(p+s−4, s−1) such multisets. Since u is p times the product of the
+multiset, the map u ↦ (p, n, multiset) is injective. ∎
+
+(For p = 2 the binomial coefficient is 0, correctly: no even composite has a witness. For
+p = 3 the term is 1 although no such u exists; over-counting is harmless.)
+
+With the trivial bound g(p) ≤ p−1, Lemma 5 gives H_s(Y) ≪_s Y^{s+1}, which leads to the
+constant c(1) = 0.856163… (Remark 2.3.1). The improvement comes from:
+
+**Lemma 6 (Stewart; Garaev–Luca–Shparlinski) [cited; proved here with the constant 3].**
+Let p be prime, λ ≢ 0 (mod p), and let I ⊆ [1, p−1] be a set of N ≥ 1 consecutive integers.
 Then
 
-  |G_k(Y)| ≤ (Y − 1) · C(Y + k − 2, k + 1)  ≤ Y (Y+k−1)^{k+1} / (k+1)!.
+  #{n ∈ I : n! ≡ λ (mod p)} ≤ 3 N^{2/3}.
 
-Note that no bound on the size of u is needed.
+In particular g(p) ≤ 3p^{2/3} and G(Y) ≤ 3Y^{5/3} for every prime p and every Y ≥ 2.
 
-*Proof.* Take u ∈ G_k(Y) and a witness n. By Lemma 1, n < P⁻(u) ≤ m_k(u) < Y, and
-n ≥ 2. The k largest prime factors of u form a multiset of size k of prime factors of
-n!+1; by Lemma 2 there are at most C(ω(n!+1)+k−1, k) ≤ C(n+k−2, k) such multisets. The
-cofactor m_k(u) divides u, hence n!+1, and 2 ≤ m_k(u) < Y gives at most Y − 2 choices.
-Since u = (product of the multiset)·m_k(u), the map u ↦ (n, multiset, m_k(u)) is
-injective once a witness is chosen for each u. Summing over 2 ≤ n ≤ Y − 1 and using
-Σ_{n=2}^{Y−1} C(n+k−2, k) = C(Y+k−2, k+1) (hockey stick) gives the bound. ∎
+*Proof.* Let n₁ < … < n_J be the solutions in I and assume J ≥ 2. For 1 ≤ i < J let
+g_i = n_{i+1} − n_i ≥ 1, so Σ g_i ≤ N − 1. If g_i = h then
+n_{i+1}! = n_i!·(n_i+1)(n_i+2)⋯(n_i+h), and both factorials are ≡ λ ≢ 0, hence
+(n_i+1)⋯(n_i+h) ≡ 1 (mod p). So n_i mod p is a root of the monic polynomial
+F_h(X) = (X+1)⋯(X+h) − 1 ∈ F_p[X] of degree h. The n_i are distinct mod p, so at most h
+indices i have g_i = h. Let H = ⌊N^{1/3}⌋ ≥ 1. At most Σ_{h≤H} h = H(H+1)/2 ≤
+(N^{2/3} + N^{1/3})/2 indices have g_i ≤ H, and at most (N−1)/(H+1) < N^{2/3} have g_i > H.
+Hence J ≤ 1 + (3N^{2/3} + N^{1/3})/2 ≤ 3N^{2/3}; the last step is
+(3t/2 + 1)(t − 1) ≥ 0 for t = N^{1/3} ≥ 1. ∎
 
-**Lemma 6 (balanced almost-primes, crude uniform bound) [proved, using the PNT].**
-For every ε > 0 there is z₀(ε) such that for s ≥ 2, z₀ ≤ z ≤ √x:
+The argument is Stewart's: [St04] quotes [St76, Th. 7.5] as g(p) < (m+1)(m+2)/2 with
+m = (3p)^{1/3}, about 1.04 p^{2/3}, and [St04, Lemma 3] and [GLS04, Theorem 12] give the
+interval versions. The constant is irrelevant below; only the exponent 2/3 matters.
+Computationally max_{p < 10^7} g(p) = 14 (§4.3).
 
-  #{u ≤ x : u squarefree, Ω(u) = s, P⁻(u) ≥ z} ≤ (1+ε) x/log z · S(z)^{s−1}/(s−1)!,
+### 2.2 Density of integers without small prime factors
+
+For s ≥ 1 and 0 < α ≤ 1 let N_s(x; α) = #{u ≤ x : Ω(u) = s, P⁻(u) ≥ x^α}. Define
+I_1 ≡ 1 on (0, 1] and, for s ≥ 2 and 0 < α ≤ 1/s,
+
+  I_s(α) = ∫_α^{1/s} I_{s−1}(t/(1−t)) dt/(t(1−t)) = ∫_{α/(1−α)}^{1/(s−1)} I_{s−1}(β) dβ/β.
+
+For s ≥ 2, I_s is continuous and non-increasing on (0, 1/s] with I_s(1/s) = 0,
+I_2(α) = log((1−α)/α) and I_3(α) = Li_2(r) + (log r)²/2 − π²/12 with r = α/(1−α).
+(Σ_s I_s(α) = ω(1/α)/α with Buchstab's function ω; e.g. at α = 1/3 this is 1 + log 2.) For
+α_s = 3/(3s+2), which is the value used in Theorem 1, α_s/(1−α_s) = α_{s−1}.
+
+**Fact 7 (classical; upper-bound form) [proved, sketch with all steps].** For s ≥ 1 and every
+compact K ⊂ (0, 1/s], uniformly for α ∈ K,
+
+  N_s(x; α) ≤ (I_s(α) + o(1)) x/log x.
+
+*Proof.* Induction on s. For s = 1, N_1(x; α) ≤ π(x) = (1+o(1)) x/log x. Let s ≥ 2 and first
+fix α ∈ (0, 1/s]. Write u = p·v with p = P⁻(u); then x^α ≤ p ≤ x^{1/s}, Ω(v) = s−1,
+P⁻(v) ≥ p and v ≤ y := x/p. With t = log p/log x we have p = y^β, β = t/(1−t) ∈
+[α/(1−α), 1/(s−1)], a compact subset of (0, 1/(s−1)], and y ≥ x^{1−1/s} → ∞. By the induction
+hypothesis (uniformity in β), for every ε > 0 and large x,
+
+  N_s(x; α) ≤ Σ_{x^α ≤ p ≤ x^{1/s}} (I_{s−1}(t_p/(1−t_p)) + ε) · x/(p (1−t_p) log x).
+
+The function t ↦ (I_{s−1}(t/(1−t)) + ε)/(1−t) is continuous and bounded on [α, 1/s].
+By Mertens' theorem, Σ_{x^a ≤ p ≤ x^b} f(log p/log x)/p → ∫_a^b f(t) dt/t for continuous f.
+So the sum is ≤ (I_s(α) + O(ε) + o(1)) x/log x. Uniformity on K follows from monotonicity in
+α and continuity of I_s. Choose a finite grid α_0 < … < α_m covering K with
+I_s(α_i) − I_s(α_{i+1}) < ε; for α ∈ [α_i, α_{i+1}], N_s(x; α) ≤ N_s(x; α_i). ∎
+
+(Asymptotic equality also holds: it is the decomposition by Ω of the count Φ(x, x^α) of
+integers free of prime factors below x^α, which leads to Buchstab's identity; see [Te15,
+Ch. III.6]. Only the upper bound is used. The exact semiprime count is
+Σ_p (π(x/p) − π(p) + 1); the difference with Σ_p π(x/p) is O(x/L²).)
+
+**Lemma 8 (uniform crude bound) [proved, using the prime number theorem].** For every ε > 0
+there is z₀(ε) such that for s ≥ 2 and z₀ ≤ z ≤ √x:
+
+  #{u ≤ x : u squarefree, Ω(u) = s, P⁻(u) ≥ z} ≤ (1+ε) (x/log z) · S(z)^{s−1}/(s−1)!,
   #{u ≤ x : u not squarefree, P⁻(u) ≥ z} ≤ x/(z−1),
 
 where S(z) = Σ_{z ≤ p ≤ √x} 1/p.
 
-*Proof.* Write u = p₁ ⋯ p_s with p₁ < ⋯ < p_s. Then p_{s−1}² < p_{s−1}p_s ≤ x, so
-z ≤ p₁ < ⋯ < p_{s−1} < √x, and p_s ≤ y := x/(p₁⋯p_{s−1}) with y ≥ p_s ≥ z. By the
-prime number theorem π(y) ≤ (1+ε) y/log y ≤ (1+ε) y/log z for y ≥ z ≥ z₀(ε). Summing
-over increasing (s−1)-tuples, Σ ∏ 1/p_i ≤ S(z)^{s−1}/(s−1)!. For the second bound,
-a non-squarefree u with P⁻(u) ≥ z is divisible by p² for some prime p ≥ z, and
-Σ_{m ≥ z} x/m² ≤ x/(z−1). ∎
+*Proof.* Write u = p₁⋯p_s with p₁ < … < p_s. Then p_{s−1}² < p_{s−1}p_s ≤ x, so
+z ≤ p₁ < … < p_{s−1} < √x, and p_s ≤ y := x/(p₁⋯p_{s−1}) with y ≥ p_s ≥ z. By the prime
+number theorem π(y) ≤ (1+ε) y/log y ≤ (1+ε) y/log z for y ≥ z ≥ z₀(ε). Summing over
+increasing (s−1)-tuples, Σ ∏ 1/p_i ≤ S(z)^{s−1}/(s−1)!. A non-squarefree u with P⁻(u) ≥ z
+is divisible by r² for some prime r ≥ z, and Σ_{m ≥ z} x/m² ≤ x/(z−1). ∎
 
-**Fact 7 [proved; classical].** For fixed s ≥ 1, uniformly for α in compact subsets
-of (0, 1/s],
-
-  N_s(x; α) := #{u ≤ x : Ω(u) = s, P⁻(u) ≥ x^α} = (I_s(α) + o(1)) x/log x,
-
-where I_1(γ) = 1 and I_s(α) = ∫_α^{1/s} I_{s−1}(t/(1−t)) dt/(t(1−t)) for s ≥ 2. Each I_s
-is continuous and non-increasing on (0, 1/s], with I_s(1/s) = 0.
-
-*Proof (induction on s).* For s = 1 this is the prime number theorem. For s ≥ 2 write
-u = p·v with p = P⁻(u); then x^α ≤ p ≤ x^{1/s}, Ω(v) = s−1, P⁻(v) ≥ p and v ≤ y := x/p.
-With t = log p/log x we have p = y^{β}, β = t/(1−t) ∈ [α/(1−α), 1/(s−1)], a compact subset
-of (0, 1/(s−1)]. By induction the number of such v is (I_{s−1}(β) + o(1)) y/log y,
-uniformly in p. Hence N_s(x; α) = Σ_{x^α ≤ p ≤ x^{1/s}} (I_{s−1}(t/(1−t)) + o(1)) x/(p(1−t) log x),
-and partial summation with the prime number theorem
-(Σ_{x^a ≤ p ≤ x^b} g(log p/log x)/p → ∫_a^b g(t) dt/t for continuous g) gives the claim.
-Continuity and monotonicity follow from the integral formula. For s = 2 this is
-Σ_{x^α ≤ p ≤ √x} π(x/p) ~ log((1−α)/α) · x/log x. ∎
+### 2.3 The theorem
 
 **Theorem 1 [proved].** As x → ∞,
 
-  A(x) ≤ (c₀ + o(1)) · x/log x,  c₀ = Σ_{s≥2} I_s(1/(s+1)) = 0.8561…
+  A(x) ≤ (c + o(1)) · x/log x,  c = Σ_{s≥2} I_s(3/(3s+2)) = 0.592551…
 
-(I_2(1/3) = log 2 = 0.6931…, I_3(1/4) = 0.1472…, I_4(1/5) = 0.0149…, I_5(1/6) = 0.0009…;
-`code/constants.py`). Using only Lemmas 5–6 and Mertens' theorem one gets the fully
-elementary bound A(x) ≤ (c₁ + o(1)) x/log x with
-c₁ = Σ_{s≥2} (s+1) (log((s+1)/2))^{s−1}/(s−1)! = 3.4889…
+with I_2(3/8) = log(5/3) = 0.510826…, I_3(3/11) = 0.076201…, I_4(3/14) = 0.005306…,
+I_5(3/17) = 0.000212…, I_6(3/20) = 0.0000055… (`code/constants.py`). Using Lemma 8 for every
+s instead of Fact 7 (i.e. only the prime number theorem and Mertens' theorem), the same proof
+gives the constant c_e = Σ_{s≥2} (s+2/3)·(log((3s+2)/6))^{s−1}/(s−1)! = 2.433326….
 
-*Proof.* Let L = log x, S = ⌈3L/log L⌉ and, for 1 ≤ k ≤ S,
+*Proof.* Let L = log x, S = ⌈3L/log L⌉ and, for 2 ≤ s ≤ S,
 
-  Y_k = ⌊ ( (k+1)! · x / (2^{k+1} L²) )^{1/(k+2)} ⌋.
+  Q_s = (s−1)!·x / (3·2^{s−1}·L²),   Y_s = ⌊Q_s^{1/(s+2/3)}⌋.
 
-*Size of Y_k.* Since (k+1)! ≥ ((k+1)/e)^{k+1} and k ≤ S = O(L/log L), the quantity
-inside the root is ≥ x^{1−o(1)} / (4e)^{S+1} ≥ (k+2)^{k+2} for large x, so
-k + 1 ≤ Y_k. Moreover, uniformly for 1 ≤ k ≤ S,
+*Step 1 (counting bound).* If s ≤ Y then, by Lemmas 5 and 6,
+C(p+s−4, s−1) ≤ (Y+s)^{s−1}/(s−1)! for p < Y and G(Y) ≤ 3Y^{5/3}, so
 
-  log Y_k ≥ (L − 2 log L − (k+1) log 2 + log (k+1)!)/(k+2) − log 2 = (1 − o(1)) L/(k+2),   (2.1)
+  H_s(Y) ≤ (Y+s)^{s−1} G(Y)/(s−1)! ≤ 3·2^{s−1} Y^{s+2/3}/(s−1)!.
 
-because (k+1) log 2 = O(L/log L) and L/(k+2) ≥ L/(S+2) → ∞. Also
-min_{k ≤ S} Y_k ≥ L^{4/3 − o(1)}: for k ≤ L/(log L)² the main term L/(k+2) is
-≥ (log L)², and for larger k ≤ S one has log((k+1)!)/(k+2) ≥ log L − 2 log log L − 1
-while L/(k+2) ≥ (1/3 − o(1)) log L.
+With Y = Y_s (once s ≤ Y_s, Step 2) this gives H_s(Y_s) ≤ 3·2^{s−1}Q_s/(s−1)! = x/L².
 
-Every composite u < x that has a witness falls in (at least) one of three classes.
+*Step 2 (size of Y_s).* We have log Q_s = L − 2 log L − (s−1) log 2 − log 3 + log((s−1)!),
+and (s−1) log 2 + log 3 + 2 log L = O(L/log L) for s ≤ S. Since ⌊y⌋ ≥ y/2 for y ≥ 1 (and
+Q_s ≥ x/(6L²) ≥ 1),
 
-*(a) Ω(u) ≥ S.* Then P⁻(u) ≤ x^{1/S} ≤ e^{(log L)/3} = L^{1/3}, so u has a witness
-n < L^{1/3} (Lemma 1) and u | n!+1. Hence the number of such u is at most
-Σ_{n ≤ L^{1/3}} τ(n!+1) ≤ Σ_{n ≤ L^{1/3}} (n!+1) ≤ exp(O(L^{1/3} log L)) = x^{o(1)}.
+  log Y_s ≥ ((1−o(1)) L + log((s−1)!))/(s + 2/3) − log 2,   uniformly for 2 ≤ s ≤ S.   (2.1)
 
-*(b) s = Ω(u) < S and m_k(u) < Y_k for some 1 ≤ k ≤ s − 1.* Then u ∈ G_k(Y_k). As
-k − 1 < Y_k, Lemma 5 gives |G_k(Y_k)| ≤ Y_k (2Y_k)^{k+1}/(k+1)! = 2^{k+1} Y_k^{k+2}/(k+1)!
-≤ x/L². Summing over k ≤ S: at most S x/L² = O(x/(L log L)) = o(x/L).
+As L/(s+2/3) ≥ L/(S+1) ≥ (1/3 − o(1)) log L → ∞, this gives
+log Y_s ≥ (1−o(1)) L/(s+2/3) uniformly. Moreover min_{2≤s≤S} Y_s ≥ L^{4/3−o(1)}:
+* for s ≤ L/(log L)², (2.1) gives log Y_s ≥ (1−o(1))(log L)²;
+* for L/(log L)² < s ≤ S, log((s−1)!) ≥ (s−1)(log(s−1) − 1) gives
+  log((s−1)!)/(s+2/3) ≥ log L − 2 log log L − 1 − o(1), while (1−o(1))L/(s+2/3) ≥
+  (1/3 − o(1)) log L.
 
-*(c) s = Ω(u) < S and m_k(u) ≥ Y_k for all 1 ≤ k ≤ s − 1.* In particular
-P⁻(u) = m_{s−1}(u) ≥ Y_{s−1}. Non-squarefree u of this kind number at most
-x/(min_k Y_k − 1) ≤ x/L^{4/3−o(1)} = o(x/L) (Lemma 6). For squarefree u with Ω(u) = s,
-fix s₀ and split:
+In particular s ≤ S ≤ Y_s for large x, as Step 1 requires. (Numerically "large" is very
+large: min_{s≤S} Y_s/s is 0.73 at x = 10^50, 0.99 at x = 10^100 and 1.16 at x = 10^150.
+This does not affect the asymptotic statement.)
 
-* s ≤ s₀ (finitely many s): by (2.1), log Y_{s−1}/log x → 1/(s+1); by Fact 7, the
-  monotonicity of I_s and its continuity, the count is ≤ (I_s(1/(s+1)) + o(1)) x/L.
-* s₀ < s < S: by Lemma 6 with z = Y_{s−1} (which tends to infinity uniformly), by (2.1)
-  and by Mertens' theorem S(Y_{s−1}) = log(log √x / log Y_{s−1}) + o(1)
-  ≤ log((s+1)/2) + o(1), uniformly in s < S, the count is at most
-  (1+o(1)) (x/L) (s+1) (log((s+1)/2) + 1)^{s−1}/(s−1)!. This is the general term of a
-  convergent series, so the total over s > s₀ is ≤ η(s₀) x/L with η(s₀) → 0.
+*Step 3 (classes).* Every composite u < x with a witness falls into one of three classes.
 
-Adding (a), (b), (c) and letting s₀ → ∞ gives limsup A(x) L/x ≤ Σ_{s≥2} I_s(1/(s+1)) = c₀.
-For the elementary constant c₁, use Lemma 6 for every s (no Fact 7): the general term
-(s+1)(log((s+1)/2) + o(1))^{s−1}/(s−1)! is dominated by a summable sequence, so by
-dominated convergence the sum tends to c₁. ∎
+(a) *Ω(u) ≥ S.* Then P⁻(u) < x^{1/S} ≤ e^{(log L)/3} = L^{1/3}, so u | n!+1 with a witness
+n < L^{1/3} (Lemma 1). The number of such u is at most
+Σ_{n < L^{1/3}} τ(n!+1) ≤ L^{1/3}(⌈L^{1/3}⌉!+1) = exp(O(L^{1/3} log L)) = x^{o(1)}.
 
-**Remarks.**
-1. With no further input this method cannot give o(x/log x): the "balanced" semiprimes
-   pq with x^{1/3} < p < q < x^{2/3} (about (log 2) x/log x of them) escape Lemma 5,
-   because nothing is known that prevents (p, q) from sharing a witness n < p. Beating
-   x/log x needs information on how many prime factors n!+1 has in an interval, or
-   average information on #{n < p : p | n!+1}.
-2. The mechanism of Lemma 5: if u | n!+1 then u is a product of prime factors of n!+1,
-   and n!+1 has at most n − 1 of them (Lemma 2), while n < P⁻(u). Small n therefore
-   generate few u; large n force all prime factors of u to be large, i.e. u balanced.
+(b) *s = Ω(u) < S and P⁻(u) < Y_s.* At most Σ_{s<S} H_s(Y_s) ≤ S x/L² = O(x/(L log L)).
 
-## 3. Conditional results
+(c) *s = Ω(u) < S and P⁻(u) ≥ Y_s.* Non-squarefree u: at most
+x/(min_s Y_s − 1) = x/L^{4/3−o(1)} = o(x/L) (Lemma 8). Squarefree u: fix s₀ and split.
+* *2 ≤ s ≤ s₀.* For each ε > 0, Step 2 gives Y_s ≥ x^{3/(3s+2) − ε} for large x. By Fact 7,
+  the count is ≤ (I_s(3/(3s+2) − ε) + o(1)) x/L. Here 3/(3s+2) < 1/s, so letting ε → 0 and
+  using continuity of I_s gives ≤ (I_s(3/(3s+2)) + o(1)) x/L.
+* *s₀ < s < S.* Apply Lemma 8 with z = Y_s, which tends to infinity uniformly and is ≤ √x.
+  By Step 2, x/log Y_s ≤ (1+o(1))(s+2/3) x/L. By Mertens' theorem,
+  S(Y_s) = log(log √x/log Y_s) + o(1) ≤ log((3s+2)/6) + o(1), uniformly in s. So the count is
+  ≤ 2 (x/L)(s+2/3)(log((3s+2)/6) + 1)^{s−1}/(s−1)! for large x. This is the general term of
+  a convergent series, so the total over s > s₀ is ≤ η(s₀) x/L with η(s₀) → 0.
 
-**Proposition 3 [proved].**
-(i) Suppose there are δ > 0 and arbitrarily large y with
-N(y) := #{(p, q) primes : p < q ≤ y, q | (p−1)!+1} ≥ y^δ. Then A(x) ≥ x^{δ/2} for
-arbitrarily large x; in particular "A(x) ≤ x^{o(1)}" is false.
-(ii) Suppose the average equidistribution hypothesis
+Adding (a), (b), (c): limsup_{x→∞} A(x) L/x ≤ Σ_{s=2}^{s₀} I_s(3/(3s+2)) + η(s₀) for every s₀.
+Letting s₀ → ∞ gives c. For c_e, use the Lemma 8 bound for every s ≥ 2. The terms
+(s+2/3)(log((3s+2)/6) + o(1))^{s−1}/(s−1)! are dominated by a summable sequence, and
+dominated convergence gives c_e. ∎
 
-  (E)  N(y) ≥ (1 − o(1)) Σ_{q ≤ y} π(q−1)/(q−1)   (y → ∞)
+**Remarks 2.3.**
+1. *(An average hypothesis suffices.)* The proof uses g only in Step 1, through G(Y). If
+   G(Y) ≤ C·Y^{1+θ} for some 0 < θ ≤ 1 and all large Y, the same proof with
+   Q_s = (s−1)!·x/(C·2^{s−1}L²) and Y_s = ⌊Q_s^{1/(s+θ)}⌋ gives
+   A(x) ≤ (c(θ) + o(1)) x/log x with c(θ) = Σ_{s≥2} I_s(1/(s+θ)): c(1) = 0.856163… (from the
+   trivial bound g(p) ≤ p−1), c(2/3) = c (Lemma 6), c(1/2) = 0.454626…. Since
+   I_s(1/(s+θ)) → I_s(1/s) = 0 as θ → 0, dominated by I_s(1/(s+1)) (summable because
+   c(1) < ∞), c(θ) → 0; numerically c(θ) ≈ θ for small θ, because I_2(1/(2+θ)) = log(1+θ).
+   **Hence G(Y) ≤ Y^{1+o(1)} would imply A(x) = o(x/log x).** A bound for almost all p would
+   not suffice (a set of primes of density zero can dominate Σ g(p) p^{s−1}), but an average
+   bound would. The model of §4.3 predicts G(Y) ~ (9/4) π(Y); the best average bound we know
+   is G(Y) ≪ Y^{5/3}/log Y, from Lemma 6.
+2. *(Barrier.)* With θ = 2/3 the semiprimes pq with x^{3/8} ≤ p < q contribute
+   I_2(3/8) = log(5/3) of the constant, and nothing in the argument excludes them. Better
+   single-prime information moves the threshold to x^{1/(2+θ)} (Remark 1). Even g(p) = O(1),
+   however, gives only H_2(Y) ≪ Y²/log Y, hence Y_2 ≤ √x/(log x)^{O(1)}, and leaves the
+   ≍ x·loglog x/(log x)² semiprimes pq with √x/(log x)^{O(1)} ≤ p < q; so this method cannot
+   go below about x·loglog x/(log x)². A power saving needs information on the simultaneous
+   condition n! ≡ −1 modulo p and modulo q [Ja26, Remark 3.2].
+3. *(Only P⁻(u) matters.)* Lemma 5 counts u through P⁻(u). Splitting by the k largest prime
+   factors, as in the first draft, gives nothing more: the extra conditions are implied by
+   P⁻(u) ≥ Y_s.
+4. *(Chebyshev instead of the PNT.)* Chebyshev's elementary argument gives
+   π(y) ≤ (log 4 + o(1)) y/log y. Using it in Lemma 8 gives the constant
+   (log 4)·c_e = 3.37331….
 
-(the right side is the count predicted if (p−1)! mod q were uniformly distributed over
-the q−1 invertible classes). Then A(x) ≥ (4 − o(1)) √x/(log x)².
+## 3. A remark on lower bounds
 
-*Proof.* Each pair (p, q) with q | (p−1)!+1 gives u = pq, composite, with u | (p−1)!+1
-(Corollary 4), and u < q² ≤ y². Distinct pairs give distinct u. So A(y²+1) ≥ N(y),
-which gives (i). For (ii) take y = √x and use Σ_{q ≤ y} π(q−1)/(q−1) ~ Σ_{q≤y} 1/log q
-~ y/(log y)² = 4√x/(log x)². ∎
+**Remark 3 [proved; data computed].** Let N(y) = #{(p, q) primes : p < q ≤ y,
+q | (p−1)!+1}. By Corollary 4, each such pair gives a member pq < y² of the set counted by A,
+and distinct pairs give distinct members, so A(y²) ≥ N(y). Hence if N(y) ≥ y^δ for some δ > 0
+and arbitrarily large y, then A(x) ≥ x^{δ/2} for arbitrarily large x, and the answer to
+Erdős's question is *no*. If (p−1)! mod q behaved like a random residue, the expected value
+of N(y) would be Σ_{q≤y} π(q−1)/q ~ y/(log y)² (the same hypothesis over all pairs with
+pq < x gives A(x) ≳ 8√x/(log x)², as noted in [Ja26]). The exact values (from the pair list
+of §5 at X = 10^14) follow this prediction:
 
-By Corollary 4, N(y) = #{(d, q) : q ≤ y prime, q | D_d, q − d prime}. Data on N(y) is in
-§5 (table "pairs (p, q) with q | (p−1)!+1").
+| y | 10^3 | 10^4 | 10^5 | 10^6 | 2·10^6 | 5·10^6 |
+|---|---|---|---|---|---|---|
+| N(y) | 33 | 169 | 1 085 | 6 772 | 12 125 | 26 299 |
+| Σ_{q≤y} π(q−1)/q | 35.1 | 179.5 | 1 048.7 | 6 824.5 | 12 194.5 | 26 501.7 |
+| ratio | 0.941 | 0.942 | 1.035 | 0.992 | 0.994 | 0.992 |
 
-## 4. Heuristic model [heuristic]
+## 4. Heuristics
 
-Model: for a prime q and n < q, the event q | n!+1 is certain for n = q−1 (Wilson),
-impossible when 0 < n!+1 < q or when n = q−1−j with 1 ≤ j and 0 < |D_j| < q (Lemma 3),
-and otherwise has probability 1/q, independently over pairs (n, q).
+### 4.1 The model [heuristic; Jain's Conjecture 5.2]
 
-For primes p < q with pq < x the expected number of witnesses n < p of u = pq is
+For a prime p and 1 ≤ n ≤ p−1 the model sets P_p(n) = P(p | n!+1) as follows: 1 for
+n = p−1; 1/2·[p ≡ 3 (mod 4)] for n = (p−1)/2; 1/p otherwise. It treats different primes as
+independent. For p < q the expected number of witnesses of pq is
 
-  1/q  (from n = p−1, where p | n!+1 surely)  +  (p − O(log x))/(pq)  (generic n).
+  W(p,q) = Σ_{n<p} P_p(n) P_q(n) = a(p)/q + [q ≤ 2p−3]·(1/p)·([q≡3 (4)]/2 − 1/q) − [q = 2p−1]/q,
 
-Summing over p < q, pq < x:
+with a(p) = 2 − 3/p + [p≡3 (4)]/2. The four families (generic n; n = p−1; n = (p−1)/2;
+n = (q−1)/2 < p) contribute in the ratio 8 : 8 : 2 : (2√2−2) asymptotically, giving
+[Ja26, Conj. 5.2]
 
-  E₂(x) = Σ_{p<q, pq<x} (2/q)(1 + o(1)) = 2 · (8 + o(1)) √x/(log x)² = (16 + o(1)) √x/(log x)²,
+  A(x) ~ (16 + 2√2) √x/(log x)²   (16 + 2√2 = 18.828…).
 
-since Σ_{q ≤ √x} π(q)/q ~ 4√x/(log x)² and Σ_{q > √x} π(x/q)/q ~ 4√x/(log x)².
-Squares p² contribute O(log log x), and u with Ω(u) ≥ 3 have P⁻(u) ≤ x^{1/3}, giving
-x^{1/3+o(1)}. Hence the model predicts
+We re-derived the families and the constant independently; the first draft's constant 16
+missed the two half-factorial families. Integers with Ω(u) ≥ 3 contribute x^{1/3+o(1)},
+which is negligible asymptotically but noticeable at finite x.
 
-  A(x) ~ 16 √x/(log x)²,
+### 4.2 Finite-x comparison with the data [computed]
 
-with large secondary terms (the asymptotic Σ_{q≤y} 1/log q ~ y/(log y)² converges
-slowly, e.g. the ratio is ≈ 1.3 at y = 10^4). §5 compares A(x) with the finite-x
-prediction computed from exact prime sums.
+`code/model.c` computes the model's prediction E(x) = Σ_{u<x} W(u) by exact prime sums,
+split by Ω(u). This is our independent implementation of [Ja26, §5]; Jain reports F/A
+between 0.964 and 1.001 for 10^8 ≤ x ≤ 10^12. Observed values are from §5.
+
+| x | E(x) | A(x) | A/E | E₂(x) (pq) | observed pq | ratio |
+|---|---|---|---|---|---|---|
+| 10^4 | 23.8 | 28 | 1.177 | 20.4 | 23 | 1.126 |
+| 10^6 | 137.6 | 131 | 0.952 | 128.2 | 106 | 0.827 |
+| 10^8 | 753.1 | 719 | 0.955 | 729.8 | 682 | 0.935 |
+| 10^9 | 1 819.1 | 1 837 | 1.010 | 1 783.6 | 1 786 | 1.001 |
+| 10^10 | 4 511.7 | 4 562 | 1.011 | 4 458.5 | 4 483 | 1.005 |
+| 10^11 | 11 468.3 | 11 602 | 1.012 | 11 389.0 | 11 469 | 1.007 |
+| 10^12 | 29 781.2 | 29 985 | 1.007 | 29 663.8 | 29 758 | 1.003 |
+| 10^13 | 78 748.7 | 78 773 | 1.000 | 78 575.1 | 78 370 | 0.997 |
+| 10^14 | 211 422.1 | 211 588 | 1.001 | 211 165.1 | 210 892 | 0.999 |
+
+The asymptotic formula itself is still far off at this height: (16+2√2)√x/(log x)² is about
+181 200 at x = 10^14, 14 % below A(10^14); the exact prime sums capture the secondary terms.
+At x = 10^14 the 211 588 members are 210 892 products pq of two distinct primes, 7 squares
+(5², 11², 13², 47², 71², 563², 613², all below 10^6), 648 with Ω = 3 and 41 with Ω ≥ 4. No
+u < 10^14 has two witnesses.
+
+### 4.3 The distribution of g(p) [heuristic + computed; the model of [BHT13] transferred to g(p)]
+
+Hardy and Subbarao [HS02] asked (Problem C) whether limsup g(p) = ∞, suggesting
+"perhaps g(p) → ∞ for almost all p", and (Problem D) whether the densities
+e_k = dens{p : g(p) = k} exist with Σ e_k = 1.
+
+Beeren, Harvey and Trudgian [BHT13] count the nontrivial solutions 2 ≤ r ≤ p−3 of
+(p−1)(p−2)⋯(p−r) ≡ −1 (mod p). Since (p−1)⋯(p−r) ≡ −1/(p−1−r)!, these are the
+n = p−1−r ∈ [2, p−3] with n! ≡ +1 (mod p); let N⁺(p) be their number.
+
+**Remark 4.3 (the two counts) [proved].** Let p ≥ 5 be prime. By Lemma 3, n ↦ p−1−n maps the
+even witnesses n ∈ [2, p−3] of p bijectively onto the even n ∈ [2, p−3] with n! ≡ +1
+(n and p−1−n have the same parity, and j! ≡ (−1)^j = +1 for even j). The odd indices form
+pairs {n, p−1−n} for both congruences (both solutions or neither), and the pair {1, p−2} never
+counts. If p ≡ 3 (mod 4), the middle index m = (p−1)/2 satisfies m! ≡ ±1, so it is a solution
+of exactly one of the two congruences; if p ≡ 1 (mod 4), of neither. Hence, deterministically,
+
+  g(p) = 1 + E(p) + 2·O⁻(p) + B⁻(p),   N⁺(p) = E(p) + 2·O⁺(p) + B⁺(p),
+
+where E(p) is the common number of even solutions, O^∓(p) are the numbers of odd pairs of
+solutions of n! ≡ ∓1, and B⁻(p) + B⁺(p) = [p ≡ 3 (mod 4)]. (Verified for all p < 2·10^5 in
+review 2.)
+
+**The model.** Following [BHT13], treat each odd pair as containing two solutions with
+probability 1/p, each even pair {n, p−1−n} as containing one witness with probability 2/p
+(the two events n! ≡ −1 and (p−1−n)! ≡ −1 exclude each other), and the middle index as a
+witness with probability 1/2 when p ≡ 3 (mod 4) ([BHT13, Conjecture 1]). There are ≈ p/4
+pairs of each parity, so
+
+  g(p) = 1 + B + 2·Pois(1/4) + Pois(1/2),  B ~ Bernoulli(1/2) if p ≡ 3 (mod 4), B = 0 if p ≡ 1 (mod 4),
+
+with independent summands. By Remark 4.3, g(p) − 1 and N⁺(p) have the same law under the
+model; mixed over the two classes it is [BHT13, Conjecture 3]. In particular
+e_1 = (3/4)e^{−3/4} = 0.354275… and e_2 = (5/8)e^{−3/4} = 0.295229… are BHT's predicted
+proportions of primes with N⁺(p) = 0 and 1 ([BHT13, Conjecture 2]). The means are 2 and 5/2
+in the two classes, i.e. G(Y) ~ (9/4) π(Y). So the model predicts a positive answer to
+Problem D with explicit e_k; on Problem C it predicts limsup g(p) = ∞ (Poisson tails) but
+**not** g(p) → ∞ for almost all p: g(p) stays bounded in distribution, and about 35 % of
+primes have g(p) = 1, i.e. only Wilson's witness.
+
+**The data [computed].** For every prime q ≤ √X the sweep of §5 lists all n < q with
+q | n!+1, so the run at X = 10^14 gives g(p) exactly for all 664 579 primes p < 10^7.
+
+| g(p) | p ≡ 1 (4): observed | model | p ≡ 3 (4): observed | model |
+|---|---|---|---|---|
+| 1 | 0.47175 | 0.47237 | 0.23641 | 0.23618 |
+| 2 | 0.23572 | 0.23618 | 0.35542 | 0.35427 |
+| 3 | 0.17827 | 0.17714 | 0.20693 | 0.20666 |
+| 4 | 0.06915 | 0.06889 | 0.12209 | 0.12301 |
+| 5 | 0.03013 | 0.03075 | 0.04930 | 0.04982 |
+| 6 | 0.01021 | 0.00996 | 0.02020 | 0.02036 |
+| 7 | 0.00347 | 0.00339 | 0.00666 | 0.00668 |
+| ≥ 8 | 0.00131 | 0.00132 | 0.00299 | 0.00301 |
+| primes 5 ≤ p < 10^7 | 332 180 | | 332 397 | |
+| mean g(p) | 2.0018 | 2 | 2.4957 | 2.5 |
+| max g(p) | 14 (p = 2 374 649) | | 12 (p = 1 089 427) | |
+
+For p ≡ 3 (mod 4) the middle index is a witness for 166 128 of the 332 397 primes
+(0.49979; model 1/2; [BHT13, Table 2] report 0.5000345 for the complementary event over
+p < 10^10).
+
+Goodness of fit: χ² over the bins g = 1, …, 7 and g ≥ 8 (7 degrees of freedom, no fitted
+parameter).
+
+| range of p | p ≡ 1 (4): χ² (p-value) | p ≡ 3 (4): χ² (p-value) |
+|---|---|---|
+| 5 ≤ p ≤ 10^5 | 4.19 (0.76) | 0.95 (0.996) |
+| 10^5 < p ≤ 10^6 | 7.24 (0.40) | 5.64 (0.58) |
+| 10^6 < p ≤ 3.16·10^6 | 21.28 (0.003) | 5.23 (0.63) |
+| 3.16·10^6 < p < 10^7 | 7.66 (0.36) | 9.03 (0.25) |
+| all 5 ≤ p < 10^7 | 10.07 (0.19) | 6.00 (0.54) |
+
+The class p ≡ 1 (mod 4) shows a deviation of 2–3σ in the range (10^6, 3.16·10^6] (largest
+bins: z = −2.1 at g = 5, +2.7 at g = 6), found independently in review 2 with its own code.
+It does not persist in (3.16·10^6, 10^7), where the sample is three times larger; we read it
+as a fluctuation, but its origin is not established. [BHT13, Table 1] report a close fit of
+the companion count N⁺(p) for all primes below 10^8.
+
+(`code/pairstats.py` also checks on the data the structural facts of Lemma 3: Wilson's
+witness is present for every odd p, odd witnesses come in pairs, no even pair contains two
+witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violations among the
+664 578 odd primes below 10^7.)
 
 ## 5. Computation
 
-See `RESEARCH.md` and `code/README` for details; summary:
-
-* Algorithm (`code/sweep.c`, `code/combine.py`): by Lemma 1, if u < X is composite with
+* **Algorithm** (`code/sweep.c`, `code/combine.py`). By Lemma 1, if u < X is composite with
   witness n, then every prime q | u satisfies n < q and n < u/q < X/q (because
-  u/q ≥ P⁻(u) > n), and q^e ‖ u implies q^e < X. So it suffices to find all pairs
-  (n, q) with q prime, q | n!+1, n < min(q, X/q), together with the q-adic valuation of
-  n!+1 when q² < X, and then rebuild all u from pairs sharing the same n. Cost:
-  Σ_q min(q, X/q) ≈ 0.6 X modular multiplications.
-* **Lemma C1 (exact floating point reduction) [proved].** Let q be prime, 1 ≤ f, n < q
-  and p = f·n < 2^52 (an exact double). Let inv = fl(1/q) and t = fl(p·inv). Then
+  u/q ≥ P⁻(u) > n), and q^e ‖ u implies q^e < X. So it suffices to find all pairs (n, q)
+  with q prime, q | n!+1, n < min(q, X/q), together with the q-adic valuation of n!+1 when
+  q² < X, and then rebuild all u from pairs sharing the same n (stage 2). The same reduction
+  is [Ja26, Lemma 4.1]. The number of pairs (n, q) to test is
+  Σ_q min(q−1, (X−1)/q) = (log 2 + o(1)) X, about 0.70 X at X = 10^13, as in [Ja26, §4].
+  `sweep.c` saves part of this with a sound shortcut: q | n!+1 forces n!+1 ≥ q, so for each q
+  the loop starts at n₀(q) = min{n ≥ 1 : n!+1 ≥ q}, and primes q with n₀(q) > (X−1)/q are
+  never needed (at X = 10^13 the primes stop at (X−1)/15). It performed 5.938·10^12 modular
+  multiplications at X = 10^13 and 5.995·10^13 at X = 10^14.
+* **Lemma C1 (exact floating-point reduction) [proved].** Let q be prime, 1 ≤ f, n < q and
+  p = f·n ≤ 2^52 − 1 (an exact double). Let inv = fl(1/q) and t = fl(p·inv). Then
   ⌊t⌋ = ⌊p/q⌋, and fma(−⌊t⌋, q, p) = p mod q exactly.
-  *Proof.* inv = (1+δ₁)/q, t = p·inv·(1+δ₂) with |δ_i| ≤ 2^{−53}, so
+  *Proof.* inv = (1+δ₁)/q and t = p·inv·(1+δ₂) with |δ_i| ≤ 2^{−53}, so
   |t − p/q| ≤ (p/q)(2^{−52} + 2^{−106}) < 1/q since p ≤ 2^52 − 1. As q ∤ p, p/q lies in
-  [k + 1/q, k + 1 − 1/q] for k = ⌊p/q⌋, so k < t < k+1. The remainder p − kq ∈ [1, q−1]
-  is exactly representable, so the fused multiply-add returns it exactly. ∎
-  In `sweep.c` this applies to every q with q² ≥ X, because n ≤ (X−1)/q gives p < X ≤ 2^52.
-  For q² < X the code works modulo q^a < X with an integer remainder and a
-  double-precision quotient estimate that is within 1 of the truth, then corrects once;
-  every such q passes a runtime Wilson check ((q−1)! ≡ −1 mod q), which certifies both
-  the arithmetic and the primality of q.
-* Verification: (1) `code/verify_sweep.c` is an independent implementation (own sieve,
-  every n from 1, Montgomery integer arithmetic, no floating point); its pair lists are
-  byte-identical to those of `sweep.c` for every X tested (§5 of RESEARCH.md);
-  (2) `code/brute.c` decides membership directly from the definition for every
-  composite u < X (using only Lemma 1); its output (u and all witnesses) is identical;
-  (3) every u in the final table is re-verified with exact integer arithmetic
-  (`code/check_table.py`); (4) the values certified by erdosproblemaday.com are reproduced.
+  [k + 1/q, k + 1 − 1/q] for k = ⌊p/q⌋, so k < t < k+1. The remainder p − kq ∈ [1, q−1] is
+  exactly representable, so the fused multiply-add returns it exactly. ∎
+  In `sweep.c` this applies to every q with q² ≥ X: n ≤ (X−1)/q gives p < X ≤ 2^52.
+  The hypothesis is sharp: for p = 8 467 974 491 575 991 ∈ (2^52, 2^53) and q = 14 437,
+  ⌊t⌋ = 586 546 685 016 but ⌊p/q⌋ = 586 546 685 015.
+* **Small primes (q² < X).** The code works modulo M = q^a < X ≤ 2^52 with
+  f, n < M and n < q ≤ 2^26. The product f·n is computed exactly mod 2^64. The quotient
+  estimate fl(fl(f·n)·fl(1/M)) has relative error ≤ 3·2^{−53}(1+o(1)), and the true quotient
+  k = ⌊fn/M⌋ is < n ≤ 2^26, so the absolute error is < 2^{−25}. Hence the truncated estimate
+  lies in {k−1, k, k+1}, the signed remainder lies in [−M, 2M), and one correction step in each
+  direction gives the exact residue. Divisibility of f+1 by q is tested exactly with the
+  inverse of q mod 2^64. Every small q also passes the check (q−1)! ≡ −1 (mod q). This is a
+  consistency check of the residues mod q (and of the primality of q), not a proof.
+* **Verification.**
+  1. `code/verify_sweep.c` is a separate implementation of stage 1 whose output is compared
+     line by line with that of `sweep.c`. It tests every prime q ≤ (X−1)/2 and every n from 1
+     (no shortcut n₀(q)), with integer Montgomery arithmetic only (no floating point), and its
+     own segmented sieve, which checks that its blocks cover every odd number exactly once and
+     reports the number of primes processed, π((X−1)/2) − 1. (Its version 1 was rewritten for
+     speed; an intermediate version had an off-by-one error at block boundaries that processed
+     some primes twice, and was caught because its pair list differed from `sweep.c` at 10^12.
+     The final version agrees with version 1 in prime counts and pairs up to 10^12.)
+  2. `code/brute.c` decides membership from the definition, for every composite u < X, using
+     only Lemma 1 (and n!+1 ≥ u).
+  3. `code/check_table.c` re-verifies every u of the final table with exact 128-bit integer
+     arithmetic: u is composite (its factorization multiplies to u and every factor is prime,
+     by a deterministic Miller–Rabin test) and n!+1 ≡ 0 (mod u) for the listed witness n, with
+     n < P⁻(u). This certifies membership but not completeness.
+  4. External: the values certified by erdosproblemaday.com (x ≤ 2·10^8), the two OEIS
+     b-files (4 562 terms below 10^10; 10 000 terms up to 7.0·10^10) and [Ja26] (all
+     u < 10^12 and their witnesses) are reproduced exactly; A(10^13) agrees with the pending
+     OEIS edit.
 
-Results are in `data/` (table of all u, counts on a grid, SHA-256 hashes).
+  | X | pairs (n, q) | A(X) | independent stage 1 | brute force | every u certified |
+  |---|---|---|---|---|---|
+  | 10^9 | 10 738 | 1 837 | identical | [[B9]] | — |
+  | 10^10 | 30 529 | 4 562 | identical | [[B10]] | — |
+  | 10^11 | 87 506 | 11 602 | identical | — | — |
+  | 10^12 | 251 637 | 29 985 | identical | — | — |
+  | 10^13 | 732 657 | 78 773 | [[V13]] | — | [[CT13]] |
+  | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | [[CT14]] |
+
+  ("Identical": the two pair lists, data lines only, have the same SHA-256 and the prime
+  counts agree; the runs are logged in `data/raw/verify_runs.log`. The brute force also
+  agrees at X = 10^6, 10^8 and 2·10^8.)
+* **Results.** `data/list_X.txt` contains, for X = 10^12, 10^13 and 10^14, the complete list
+  of u < X (u, its witnesses, its factorization); `data/counts_X.txt` gives A(x) on the grid
+  x ∈ {1, 1.5, 2, 3, 5, 7}·10^k. SHA-256 hashes are in `data/SHA256SUMS`.
+
+  | x | 10 | 10^2 | 10^3 | 10^4 | 10^5 | 10^6 | 10^7 |
+  |---|---|---|---|---|---|---|---|
+  | A(x) | 0 | 1 | 7 | 28 | 60 | 131 | 290 |
+
+  | x | 10^8 | 2·10^8 | 10^9 | 10^10 | 10^11 | 10^12 | 10^13 | 10^14 |
+  |---|---|---|---|---|---|---|---|---|
+  | A(x) | 719 | 960 | 1 837 | 4 562 | 11 602 | 29 985 | 78 773 | 211 588 |
+
+## 6. Lean 4 formalization [formal]
+
+`lean/` is a Lake project with Lean v4.34.1 and Mathlib v4.34.1 (the versions used by
+formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Composite` and
+`Erdos1073.A` exactly as in formal-conjectures (`FormalConjectures/ErdosProblems/1073.lean`);
+`code/check_lean_defs.sh` compares them line by line with the upstream main branch.
+
+| File | Content |
+|---|---|
+| `Basic.lean` | Lemma 1 (`lt_of_prime_dvd_factorial_add_one`, `witness_lt_minFac`, `witness_mul_self_lt`); Lemma 3 (`factorial_mul_factorial_reflect`, `prime_dvd_factorial_add_one_iff`); the middle index (`middle_factorial_sq`, `not_dvd_middle_of_mod_four_eq_one`); odd pairs (`reflect_odd`). |
+| `Decide.lean` | A decision procedure `memB` (trial division for P⁻(u), then a loop testing u ∣ n!+1 for n < P⁻(u)), proved correct (`memB_iff`), and `A_eq_card`: A x is the cardinality of a decidable finite set. |
+| `Count.lean` | `A_10000 : A 10000 = 28`, by kernel evaluation of `memB` on all u < 10^4. |
+| `Cert.lean` | A certificate checker `certOK` for triples (u, n, d): 1 < d < u, d ∣ u, and n! + 1 ≡ 0 (mod u) computed modulo u; it is proved sound, and `card_le_A` shows that a strictly increasing list of valid certificates below x has length ≤ A x. |
+| `Table.lean` | 960 certificates (u, witness, P⁻(u)) generated from our list (`code/gen_lean_table.py`), checked by the kernel; `A_ge_cert2e8 : 960 ≤ A 200000000`. |
+
+All computations are done by the kernel (`decide +kernel`); `native_decide` and `sorry` are
+not used. `lean/CheckAxioms.lean` prints the axioms of every theorem above: only `propext`,
+`Classical.choice` and `Quot.sound`. A full build takes about 10 minutes on one core
+(`Table.lean` 381 s, `Count.lean` 46 s). With the computation of §5, which gives
+A(2·10^8) = 960 (the value certified by erdosproblemaday.com), the lower bound is formal and
+the upper bound rests on §5.
+
+Not formalized: Lemma 2, Lemmas 5–8, Fact 7 and Theorem 1. Mathlib v4.34.1 contains
+Chebyshev's bounds for θ and π (`Mathlib/NumberTheory/Chebyshev.lean`) but neither the prime
+number theorem nor Mertens' theorems, which the proof of Theorem 1 uses.
+
+## References
+
+* [BHT13] J. Beeren, D. Harvey, T. Trudgian, *An incomplete variant of Wilson's congruence*,
+  arXiv:1310.2691 (2013).
+* [GLS04] M. Z. Garaev, F. Luca, I. E. Shparlinski, *Character sums and congruences with n!*,
+  Trans. Amer. Math. Soc. 356 (2004), 5089–5102 (arXiv:math/0403422), Theorem 12.
+* [HS02] G. E. Hardy, M. V. Subbarao, *A modified problem of Pillai and some related
+  questions*, Amer. Math. Monthly 109 (2002), 554–559.
+* [Ja26] B. Jain, *Composite divisors of n!+1: elementary bounds, a complete list up to 10^12,
+  and a heuristic for Erdős Problem #1073*, preprint, Zenodo, doi:10.5281/zenodo.25141004
+  (12 Dec 2026); data: github.com/BhavJain07/open-problems-results.
+* [Mo61] L. J. Mordell, *The congruence ((p−1)/2)! ≡ ±1 (mod p)*, Amer. Math. Monthly 68
+  (1961), 145–146.
+* [St76] C. L. Stewart, PhD thesis, University of Cambridge (1976), Theorem 7.5, as quoted in
+  [St04].
+* [St04] C. L. Stewart, *On the greatest and least prime factors of n!+1, II*, Publ. Math.
+  Debrecen 65 (2004), 461–480.
+* [Te15] G. Tenenbaum, *Introduction to Analytic and Probabilistic Number Theory*, 3rd ed.,
+  Graduate Studies in Mathematics 163, Amer. Math. Soc., 2015.
+* erdosproblemaday.com/report/1073 (working report, 28 Jul 2026); OEIS A256519;
+  google-deepmind/formal-conjectures, `FormalConjectures/ErdosProblems/1073.lean`.

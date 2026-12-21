@@ -21,8 +21,7 @@ namespace Erdos1073
 theorem lt_of_prime_dvd_factorial_add_one {p n : ℕ} (hp : p.Prime) (h : p ∣ n ! + 1) :
     n < p := by
   by_contra hle
-  push_neg at hle
-  have h1 : p ∣ n ! := hp.dvd_factorial.2 hle
+  have h1 : p ∣ n ! := hp.dvd_factorial.2 (not_lt.mp hle)
   have h2 : p ∣ 1 := (Nat.dvd_add_right h1).1 h
   exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
 
@@ -64,14 +63,14 @@ theorem factorial_mul_factorial_reflect (p : ℕ) [hp : Fact p.Prime] :
 
 theorem natCast_factorial_ne_zero (p : ℕ) [hp : Fact p.Prime] {j : ℕ} (hj : j < p) :
     ((j ! : ℕ) : ZMod p) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff_dvd, hp.out.dvd_factorial]
+  rw [Ne, ZMod.natCast_eq_zero_iff, hp.out.dvd_factorial]
   omega
 
 /-- Corollary of Lemma 3: `p ∣ n ! + 1 ↔ j ! ≡ (-1)^j (mod p)` where `n + j = p - 1`. -/
 theorem prime_dvd_factorial_add_one_iff (p : ℕ) [hp : Fact p.Prime] {n j : ℕ}
     (h : n + j = p - 1) : p ∣ n ! + 1 ↔ ((j ! : ℕ) : ZMod p) = (-1) ^ j := by
   have key := factorial_mul_factorial_reflect p j n h
-  rw [← ZMod.natCast_eq_zero_iff_dvd]
+  rw [← ZMod.natCast_eq_zero_iff]
   push_cast
   constructor
   · intro h0
@@ -96,18 +95,16 @@ theorem not_dvd_middle_of_mod_four_eq_one (p : ℕ) [hp : Fact p.Prime] (h4 : p 
     ¬ p ∣ ((p - 1) / 2) ! + 1 := by
   intro hd
   have hsq := middle_factorial_sq p (by omega)
-  rw [← ZMod.natCast_eq_zero_iff_dvd] at hd
+  rw [← ZMod.natCast_eq_zero_iff] at hd
   push_cast at hd
   have hm : ((((p - 1) / 2) ! : ℕ) : ZMod p) = -1 := by linear_combination hd
-  rw [hm] at hsq
-  have he : (p + 1) / 2 % 2 = 1 := by omega
-  rw [← Nat.div_add_mod ((p + 1) / 2) 2, he, pow_add, pow_mul] at hsq
-  norm_num at hsq
-  -- hsq : 1 = -1 in ZMod p, impossible for p > 2
-  have h2 : (2 : ZMod p) = 0 := by linear_combination -hsq
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h2
-  rw [ZMod.natCast_eq_zero_iff_dvd] at this
-  have := Nat.le_of_dvd (by norm_num) this
+  have he : Odd ((p + 1) / 2) := Nat.odd_iff.mpr (by omega)
+  rw [hm, he.neg_one_pow] at hsq
+  -- hsq : (-1) ^ 2 = -1 in ZMod p, so p ∣ 2, impossible for p ≡ 1 (mod 4)
+  have h2 : ((2 : ℕ) : ZMod p) = 0 := by push_cast; linear_combination hsq
+  rw [ZMod.natCast_eq_zero_iff] at h2
+  have := Nat.le_of_dvd (by norm_num) h2
+  have := hp.out.two_le
   omega
 
 /-- Odd witnesses `n < p - 1` of an odd prime `p` come in pairs `{n, p - 1 - n}`. -/
@@ -115,10 +112,9 @@ theorem reflect_odd (p : ℕ) [hp : Fact p.Prime] (hodd : p % 2 = 1) {n j : ℕ}
     (h : n + j = p - 1) (hn2 : n % 2 = 1) (hn : p ∣ n ! + 1) : p ∣ j ! + 1 := by
   have hj2 : j % 2 = 1 := by omega
   rw [prime_dvd_factorial_add_one_iff p (show j + n = p - 1 by omega)]
-  rw [← ZMod.natCast_eq_zero_iff_dvd] at hn
+  rw [← ZMod.natCast_eq_zero_iff] at hn
   push_cast at hn
-  rw [← Nat.div_add_mod n 2, hn2, pow_add, pow_mul]
-  norm_num
+  rw [(Nat.odd_iff.mpr hn2).neg_one_pow]
   linear_combination hn
 
 end Erdos1073

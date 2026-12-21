@@ -32,7 +32,7 @@ theorem minFac_eq_self_of_lt_sq {u d : ℕ} (hu : 2 ≤ u)
   have h2 : 2 ≤ u.minFac := (Nat.minFac_prime (by omega)).two_le
   have hlt : u.minFac < d := by
     by_contra hge
-    push_neg at hge
+    have hge : d ≤ u.minFac := not_lt.mp hge
     have : d * d ≤ u.minFac * u.minFac := Nat.mul_le_mul hge hge
     nlinarith
   exact hsmall _ h2 hlt (Nat.minFac_dvd u)
@@ -54,7 +54,7 @@ theorem lpfAux_eq_minFac (u : ℕ) (hu : 2 ≤ u) :
     · have hdvd : d ∣ u := Nat.dvd_of_mod_eq_zero h2
       apply le_antisymm
       · by_contra hlt'
-        push_neg at hlt'
+        have hlt' : u.minFac < d := not_le.mp hlt'
         exact hsmall _ (Nat.minFac_prime (by omega)).two_le hlt' (Nat.minFac_dvd u)
       · exact Nat.minFac_le_of_dvd hd hdvd
     · apply ih (d + 1) (by omega)
@@ -136,7 +136,7 @@ theorem setOf_eq_filter (x : ℕ) :
     {u | u.Composite ∧ ∃ n, n ! + 1 ≡ 0 [MOD u] ∧ u < x} =
       ↑((Finset.range x).filter (fun u => memB u = true)) := by
   ext u
-  simp only [Set.mem_setOf_eq, Finset.coe_filter, Finset.mem_range, memB_iff]
+  simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_range, memB_iff]
   constructor
   · rintro ⟨hc, n, hn, hx⟩
     exact ⟨hx, hc, n, hn⟩

@@ -5,10 +5,16 @@
  *     q prime, q | n! + 1, n < q, n * q < X,
  * and, when q*q < X, the q-adic valuation of n!+1 capped at a = max{a : q^a < X}.
  *
- * Why this suffices (see proof.md, Lemma 1 and Lemma 6): if u < X is composite and
+ * Why this suffices (see proof.md, Lemma 1 and section 5): if u < X is composite and
  * u | n!+1, then every prime q | u satisfies q > n, and u/q >= P^-(u) > n, so
  * n < u/q < X/q.  Hence every prime factor q of every counted u is found together
  * with the witness n, and stage 2 (combine.py) rebuilds all such u from the pairs.
+ *
+ * Shortcut.  For each q the loop over n starts at n0(q) = min{n >= 1 : n!+1 >= q}: for
+ * smaller n, 0 < n!+1 < q, so q cannot divide n!+1.  Consequently no prime q with
+ * n0(q) > (X-1)/q can occur in a pair, and the primes are only sieved up to
+ * QMAX = max{q : n0(q) <= (X-1)/q} (for example QMAX = (X-1)/15 at X = 10^13).
+ * verify_sweep.c deliberately does not use this shortcut.
  *
  * Arithmetic.  For q*q >= X ("large q") we have 1 <= f = n! mod q < q and n < X/q,
  * so the product p = f*n < X <= 2^52 is exact in IEEE double.  With inv = fl(1/q),
@@ -19,8 +25,9 @@
  * For q*q < X ("small q") we work modulo M = q^a (M < X <= 2^52); the product f*n is
  * formed exactly modulo 2^64, the quotient estimate comes from doubles (error < 1
  * because f*n/M < n < 2^26), and the remainder is recovered exactly.
- * Every small q is checked against Wilson's theorem: (q-1)! = -1 (mod q).  This
- * certifies both the arithmetic and the primality of every small q used.
+ * Every small q is checked against Wilson's theorem: (q-1)! = -1 (mod q).  This is a
+ * consistency check of the residues mod q (and of the primality of q), not a proof;
+ * the proof of exactness is the error analysis of proof.md, section 5.
  *
  * Primes come from a segmented sieve of Eratosthenes written here (no libraries).
  *

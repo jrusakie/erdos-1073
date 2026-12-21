@@ -65,9 +65,12 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 ### Heurística y distribución de g(p)
 - `code/model.c` es una implementación propia del modelo de Jain. Datos frente a modelo:
   10⁸ → 719/753, 10⁹ → 1837/1819.
-- **Nuevo** (no está en Jain): ley límite para g(p),
+- Ley límite para g(p),
   g(p) = 1 + B + 2·Pois(1/4) + Pois(1/2), con B ~ Bernoulli(1/2) si p ≡ 3 (mod 4) y B = 0
   si p ≡ 1 (mod 4). Sale de la estructura de pares del Lema 3.
+  **Corrección (revisión 2):** no es nueva. Es el modelo de Beeren–Harvey–Trudgian (2013)
+  para n! ≡ +1, que se traslada a g(p) porque n ↦ p−1−n lleva los testigos pares a las
+  soluciones pares de n! ≡ +1. Lo nuevo es enunciarla para g(p) y contrastarla con g(p) exacto.
 - Con datos exactos para los 227 647 primos ≤ 3,16·10⁶:
   - P(g=1) = 0,47405 frente a 0,47237 del modelo (p ≡ 1 mod 4);
   - P(g=1) = 0,23621 frente a 0,23618 (p ≡ 3 mod 4);
@@ -80,3 +83,58 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   Mathlib v4.34.1, las mismas versiones que formal-conjectures.
 - `Defs.lean` copia literalmente `Nat.Composite` y `Erdos1073.A`; `code/check_lean_defs.sh`
   comprueba que son idénticas.
+
+### Lean compilado
+- Corregidos tres errores de `Basic.lean` (un nombre de lema de Mathlib que había cambiado,
+  una reescritura que también tocaba el `n` dentro de `n!` y un signo) y los avisos de
+  tácticas obsoletas. Todo compila sin avisos.
+- `A 10000 = 28` por evaluación en el núcleo (46 s) y `960 ≤ A 200000000` con 960
+  certificados comprobados por el núcleo (381 s).
+- `lean/CheckAxioms.lean`: todos los teoremas dependen solo de `propext`, `Classical.choice`
+  y `Quot.sound`; no hay `sorry` ni `native_decide`.
+
+### Cálculo hasta 10¹⁴
+- **A(10¹⁴) = 211 588** (barrido de 2 625 s con 13 hilos; 2 144 567 pares).
+- 210 892 son productos pq, 7 cuadrados (todos por debajo de 10⁶), 648 con Ω = 3 y 41 con
+  Ω ≥ 4. Ningún u < 10¹⁴ tiene dos testigos.
+- La lista coincide con los dos b-files de OEIS (4 562 términos por debajo de 10¹⁰ y 10 000
+  hasta 7,0·10¹⁰).
+
+### Verificador independiente más rápido, y un error cazado
+- La versión 1 de `verify_sweep.c` tardaría unas 25 h en 10¹⁴. Se reescribió en dos pasos:
+  forma de Montgomery de n por suma, primos grandes de 8 en 8 intercalados y criba de un bit
+  por impar. En 10¹² baja de 715 s a 122 s.
+- **Error encontrado:** la versión intermedia daba 4 pares de más en 10¹². Eran duplicados:
+  un error de ±1 al pasar de índices de enteros a índices de impares hacía que el número de
+  frontera entre dos bloques, si era impar, se procesara en los dos. La comparación con
+  `sweep.c` lo detectó, que es para lo que existe.
+- Se corrigió y se añadieron dos controles: el programa comprueba que los bloques cubren cada
+  impar exactamente una vez, y el registro anota el número de primos procesados, que debe ser
+  π((X−1)/2) − 1 y coincidir con la versión 1. La versión final coincide con la 1 en primos
+  y pares hasta 10¹².
+
+### Segunda revisión adversarial (`notes/review_proof_2.md`)
+- **Sin errores fatales.** El Teorema 1 es correcto y todas las constantes publicadas también
+  (cuadratura propia del revisor, contrastada con la identidad de Buchstab).
+- **Un problema serio, de novedad:** la ley de g(p) ya estaba, como heurística, en
+  Beeren–Harvey–Trudgian 2013 para n! ≡ +1. Ahora se cita y se presenta como su modelo
+  trasladado a g(p) (observación 4.3 de `proof.md`).
+- **Ocho puntos menores, todos corregidos en `proof.md` v3:**
+  - la observación 2.3.2 se ha reescrito;
+  - la 2.3.1 se ha reforzado: basta una cota media de g(p);
+  - la cita de Stewart pasa a Stewart 2004;
+  - el χ² se da por rangos;
+  - la novedad de los recuentos por encima de 10¹² se ha matizado;
+  - se ha corregido el enunciado del Lema 3;
+  - se ha corregido el coste del §5 y descrito el atajo n₀(q);
+  - se han corregido la cabecera de `sweep.c` y `data/SHA256SUMS`, y se han renumerado los
+    lemas (el antiguo Lema 8 es ahora el 6, y el antiguo 6 es el 8).
+
+### g(p) hasta 10⁷ (664 579 primos)
+- Medias de 2,0018 y 2,4957, frente a 2 y 2,5 del modelo.
+- χ² global de 10,07 (p = 0,19) y 6,00 (p = 0,54).
+- La desviación de 2–3σ que se veía en p ≡ 1 (mod 4) entre 10⁶ y 3,16·10⁶ no se repite
+  entre 3,16·10⁶ y 10⁷ (χ² = 7,66, p = 0,36).
+- El índice central es testigo en el 49,979 % de los p ≡ 3 (mod 4).
+- La predicción del modelo de Jain queda a menos del 1,2 % de A(x) entre 10⁹ y 10¹⁴; en
+  10¹⁴ da 211 422, frente a 211 588 reales.

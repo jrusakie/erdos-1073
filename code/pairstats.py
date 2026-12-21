@@ -7,15 +7,18 @@ so the file determines exactly
     g(p) = #{1 <= n <= p-1 : p | n!+1}            (Hardy-Subbarao 2002, Problems C and D)
 for all primes p <= sqrt(X), and
     N(y) = #{(p, q) primes : p < q <= y, q | (p-1)!+1}     (proof.md, Proposition 3)
-for y <= sqrt(X).
+for y <= sqrt(X)  (proof.md, Remark 3).
 
-Checks (theorems, so any failure means corrupted data):
-  * every prime p <= sqrt(X) has the Wilson incidence n = p-1;
-  * reflection: if n < p-1 is odd and p | n!+1 then p | (p-1-n)!+1;
+Checks (consequences of Lemma 3 of proof.md, so any failure means corrupted data):
+  * every odd prime p <= sqrt(X) has the Wilson incidence n = p-1;
+  * odd pairs: if n < p-1 is odd and p | n!+1 then p | (p-1-n)!+1;
+  * even pairs: for even n < (p-1)/2, at most one of n, p-1-n is an incidence;
   * if p = 1 mod 4 then n = (p-1)/2 is never an incidence.
 
-Model (proof.md section 4): g(p) = 1 + B + 2*Pois(1/4) + Pois(1/2), where B ~ Bernoulli(1/2)
-if p = 3 mod 4 (n = (p-1)/2) and B = 0 if p = 1 mod 4.
+Model (proof.md section 4.3; the model of Beeren-Harvey-Trudgian 2013 transferred to g(p)):
+g(p) = 1 + B + 2*Pois(1/4) + Pois(1/2), where B ~ Bernoulli(1/2) if p = 3 mod 4 (the middle
+index n = (p-1)/2) and B = 0 if p = 1 mod 4.  Goodness of fit: chi-square over the bins
+g = 1..7 and g >= 8 (7 degrees of freedom, no fitted parameter), for all p and by range of p.
 """
 import math
 import sys
@@ -33,6 +36,20 @@ def primes_upto(n):
 
 def pois(lam, k):
     return math.exp(-lam) * lam ** k / math.factorial(k)
+
+
+def chi2_sf(x, df):
+    """P(chi-square with df degrees of freedom > x), by the series of the lower incomplete gamma."""
+    a, y = df / 2.0, x / 2.0
+    if y <= 0:
+        return 1.0
+    term = math.exp(-y + a * math.log(y) - math.lgamma(a + 1))
+    tot, k = term, 0
+    while term > 1e-17 * tot:
+        k += 1
+        term *= y / (a + k)
+        tot += term
+    return max(0.0, 1.0 - tot)
 
 
 def model_dist(mod4, kmax=12):
@@ -75,6 +92,8 @@ def main():
         for n in ns:
             if n < p - 1 and n % 2 == 1 and (p - 1 - n) not in ns:
                 bad += 1; print("reflection fails", p, n)
+            if n % 2 == 0 and 2 * n < p - 1 and (p - 1 - n) in ns:
+                bad += 1; print("even pair with two incidences", p, n)
         if p % 4 == 1 and (p - 1) // 2 in ns:
             bad += 1; print("p=1 mod 4 with n=(p-1)/2", p)
     print(f"# X = {X}, primes p <= {Y}: {len(primes)}, structural check failures: {bad}")
@@ -91,15 +110,31 @@ def main():
         print("#   k  observed  fraction  model")
         for k in range(1, max(cnt) + 1):
             print(f"    {k:2d} {cnt.get(k, 0):9d}  {cnt.get(k, 0) / len(ps):.5f}  {md[k] if k < len(md) else 0:.5f}")
-        # chi-square over bins k = 1..7 and k >= 8 (pooled)
-        chi, df = 0.0, -1
+        # chi-square over bins k = 1..7 and k >= 8 (pooled), for all p and by range of p
         bins = [(k, k) for k in range(1, 8)] + [(8, 10 ** 9)]
-        for lo, hi in bins:
-            o = sum(c for k, c in cnt.items() if lo <= k <= hi)
-            e = len(ps) * (sum(md[k] for k in range(lo, min(hi, len(md) - 1) + 1)))
-            if e > 0:
-                chi += (o - e) ** 2 / e; df += 1
-        print(f"#   chi-square (bins 1..7, >=8) = {chi:.2f} with {df} degrees of freedom")
+        ranges = [(5, Y)] + [(lo, hi) for lo, hi in ((5, 10 ** 5), (10 ** 5 + 1, 10 ** 6),
+                                                    (10 ** 6 + 1, 3162277), (3162278, 10 ** 7))
+                             if lo <= Y]
+        for lo_p, hi_p in ranges:
+            sub = [p for p in ps if lo_p <= p <= min(hi_p, Y)]
+            if not sub:
+                continue
+            c2 = Counter(len(inc.get(p, [])) for p in sub)
+            chi, df, zs = 0.0, -1, []
+            for lo, hi in bins:
+                o = sum(c for k, c in c2.items() if lo <= k <= hi)
+                e = len(sub) * (sum(md[k] for k in range(lo, min(hi, len(md) - 1) + 1)))
+                if e > 0:
+                    chi += (o - e) ** 2 / e; df += 1; zs.append((o - e) / math.sqrt(e))
+            print(f"#   {lo_p} <= p <= {min(hi_p, Y)}: {len(sub)} primes, chi-square (bins 1..7, >=8) = "
+                  f"{chi:.2f}, {df} d.f., p-value {chi2_sf(chi, df):.3g}; z by bin: "
+                  + " ".join(f"{z:+.1f}" for z in zs))
+
+    # middle index for p = 3 mod 4 (the Bernoulli term B; Mordell: sign of ((p-1)/2)! is -1 iff h(-p) = 1 mod 4)
+    ps3 = [p for p in primes if p >= 5 and p % 4 == 3]
+    mid = sum(1 for p in ps3 if (p - 1) // 2 in set(inc.get(p, [])))
+    print(f"# p = 3 mod 4, 5 <= p <= {Y}: middle index (p-1)/2 is a witness for {mid} of {len(ps3)} primes "
+          f"(fraction {mid / len(ps3):.5f}; model 1/2)")
 
     # N(y)
     print("# N(y) = #{(p,q): p<q<=y, q | (p-1)!+1}  vs  model sum_{q<=y} pi(q-1)/q")

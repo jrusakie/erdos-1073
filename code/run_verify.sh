@@ -12,5 +12,6 @@ end=$(date +%s)
 a=$(grep -v '^#' "data/raw/pairs_$X.txt" | shasum -a 256 | cut -c1-16)
 b=$(grep -v '^#' "data/raw/ver_pairs_$X.txt" | shasum -a 256 | cut -c1-16)
 n=$(grep -vc '^#' "data/raw/ver_pairs_$X.txt")
+np=$(sed -n 's/.*processed: \([0-9]*\).*/\1/p' "data/raw/verify_$X.err")
 if [ "$a" = "$b" ]; then r=IDENTICAL; else r=DIFFERENT; fi
-echo "X=$X verify_sweep pairs=$n sha256(data lines) main=$a verify=$b -> $r ($((end-start)) s, $T threads)" | tee -a data/raw/verify_runs.log
+echo "X=$X verify_sweep primes=$np pairs=$n sha256(data lines) main=$a verify=$b -> $r ($((end-start)) s, $T threads)" | tee -a data/raw/verify_runs.log
