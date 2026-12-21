@@ -1,0 +1,9 @@
+prompt-erdos-1073.md
+.DS_Store
+*.o
+code/bin/
+data/raw/
+scratch/
+__pycache__/
+.venv/
+lean/.lake/
