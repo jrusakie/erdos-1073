@@ -69,7 +69,8 @@ logarithms are natural.
    a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
    values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
    model's finite-x prediction is within 1.2 % of A(x) for 10^9 ≤ x ≤ 10^14 (§4.2).
-4. **Lean 4 / Mathlib [formal]:** Lemmas 1 and 3 with their consequences, a verified decision
+4. **Lean 4 / Mathlib [formal]:** Lemmas 1 and 3 with their consequences, Lemma 6 (the
+   factorial input of Theorem 1) in the exact form J³ ≤ 27N², a verified decision
    procedure, A(10^4) = 28 evaluated by the kernel, and 960 ≤ A(2·10^8) from 960
    kernel-checked certificates, all stated for `Erdos1073.A` of formal-conjectures (§6).
 
@@ -140,7 +141,7 @@ p = 3 the term is 1 although no such u exists; over-counting is harmless.)
 With the trivial bound g(p) ≤ p−1, Lemma 5 gives H_s(Y) ≪_s Y^{s+1}, which leads to the
 constant c(1) = 0.856163… (Remark 2.3.1). The improvement comes from:
 
-**Lemma 6 (Stewart; Garaev–Luca–Shparlinski) [cited; proved here with the constant 3].**
+**Lemma 6 (Stewart; Garaev–Luca–Shparlinski) [cited; proved here with the constant 3; formal].**
 Let p be prime, λ ≢ 0 (mod p), and let I ⊆ [1, p−1] be a set of N ≥ 1 consecutive integers.
 Then
 
@@ -162,6 +163,16 @@ The argument is Stewart's: [St04] quotes [St76, Th. 7.5] as g(p) < (m+1)(m+2)/2 
 m = (3p)^{1/3}, about 1.04 p^{2/3}, and [St04, Lemma 3] and [GLS04, Theorem 12] give the
 interval versions. The constant is irrelevant below; only the exponent 2/3 matters.
 Computationally max_{p < 10^7} g(p) = 14 (§4.3).
+
+*Formal version* [formal]. `lean/Erdos1073/Stewart.lean` proves, for every prime p, every
+c ∈ Z/pZ and every interval [a, a+N) with a + N ≤ p, that the number J of its elements n with
+n! ≡ c satisfies J³ ≤ 27N² (`card_factorial_eq_cube_le`), which is the inequality of Lemma 6;
+the case c = −1, a = 0, N = p is g(p)³ ≤ 27p² (`card_witnesses_cube_le`). The Lean proof uses
+a slight variant of the counting above: for h ≥ 1 at most h solutions s have s + h also a
+solution (`card_shift_le`, the same root count); a solution with another solution in
+(s, s+H] is one of these for some h ≤ H; the remaining solutions are more than H apart, so
+the intervals [s, s+H] are disjoint and there are at most (N+H)/(H+1) of them. With
+H³ ≤ N < (H+1)³ this gives J ≤ H(H+1)/2 + (H+1)² ≤ 3H² for H ≥ 2, and J ≤ N handles N ≤ 27.
 
 ### 2.2 Density of integers without small prime factors
 
@@ -499,16 +510,16 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
 
   | X | pairs (n, q) | A(X) | independent stage 1 | brute force | every u certified |
   |---|---|---|---|---|---|
-  | 10^9 | 10 738 | 1 837 | identical | [[B9]] | — |
+  | 10^9 | 10 738 | 1 837 | identical | identical | — |
   | 10^10 | 30 529 | 4 562 | identical | [[B10]] | — |
   | 10^11 | 87 506 | 11 602 | identical | — | — |
   | 10^12 | 251 637 | 29 985 | identical | — | — |
-  | 10^13 | 732 657 | 78 773 | [[V13]] | — | [[CT13]] |
+  | 10^13 | 732 657 | 78 773 | identical | — | all 78 773 |
   | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | [[CT14]] |
 
   ("Identical": the two pair lists, data lines only, have the same SHA-256 and the prime
-  counts agree; the runs are logged in `data/raw/verify_runs.log`. The brute force also
-  agrees at X = 10^6, 10^8 and 2·10^8.)
+  counts agree; every run, including the superseded ones, is in `data/verification.log`.
+  The brute force also agrees at X = 10^6, 10^8 and 2·10^8.)
 * **Results.** `data/list_X.txt` contains, for X = 10^12, 10^13 and 10^14, the complete list
   of u < X (u, its witnesses, its factorization); `data/counts_X.txt` gives A(x) on the grid
   x ∈ {1, 1.5, 2, 3, 5, 7}·10^k. SHA-256 hashes are in `data/SHA256SUMS`.
@@ -531,6 +542,7 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 | File | Content |
 |---|---|
 | `Basic.lean` | Lemma 1 (`lt_of_prime_dvd_factorial_add_one`, `witness_lt_minFac`, `witness_mul_self_lt`); Lemma 3 (`factorial_mul_factorial_reflect`, `prime_dvd_factorial_add_one_iff`); the middle index (`middle_factorial_sq`, `not_dvd_middle_of_mod_four_eq_one`); odd pairs (`reflect_odd`). |
+| `Stewart.lean` | Lemma 6 in the exact form J³ ≤ 27N² for every residue and every interval [a, a+N) with a + N ≤ p (`card_factorial_eq_cube_le`), its root-counting step (`card_shift_le`), and g(p)³ ≤ 27p² (`card_witnesses_cube_le`). |
 | `Decide.lean` | A decision procedure `memB` (trial division for P⁻(u), then a loop testing u ∣ n!+1 for n < P⁻(u)), proved correct (`memB_iff`), and `A_eq_card`: A x is the cardinality of a decidable finite set. |
 | `Count.lean` | `A_10000 : A 10000 = 28`, by kernel evaluation of `memB` on all u < 10^4. |
 | `Cert.lean` | A certificate checker `certOK` for triples (u, n, d): 1 < d < u, d ∣ u, and n! + 1 ≡ 0 (mod u) computed modulo u; it is proved sound, and `card_le_A` shows that a strictly increasing list of valid certificates below x has length ≤ A x. |
@@ -539,13 +551,15 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 All computations are done by the kernel (`decide +kernel`); `native_decide` and `sorry` are
 not used. `lean/CheckAxioms.lean` prints the axioms of every theorem above: only `propext`,
 `Classical.choice` and `Quot.sound`. A full build takes about 10 minutes on one core
-(`Table.lean` 381 s, `Count.lean` 46 s). With the computation of §5, which gives
+(`Table.lean` 381 s, `Count.lean` 46 s, `Stewart.lean` 44 s). With the computation of §5, which gives
 A(2·10^8) = 960 (the value certified by erdosproblemaday.com), the lower bound is formal and
 the upper bound rests on §5.
 
-Not formalized: Lemma 2, Lemmas 5–8, Fact 7 and Theorem 1. Mathlib v4.34.1 contains
+Not formalized: Lemma 2, Lemma 5, Fact 7, Lemma 8 and Theorem 1. Mathlib v4.34.1 contains
 Chebyshev's bounds for θ and π (`Mathlib/NumberTheory/Chebyshev.lean`) but neither the prime
-number theorem nor Mertens' theorems, which the proof of Theorem 1 uses.
+number theorem nor Mertens' theorems, which the proof of Theorem 1 uses. Lemma 6 is the
+input of Theorem 1 that is specific to factorials; the rest of the proof is sieve-theoretic
+counting.
 
 ## References
 

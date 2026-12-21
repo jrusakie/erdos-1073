@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 lean/.lake/
 notes/raw/
+submission/

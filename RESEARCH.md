@@ -138,3 +138,19 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 - El índice central es testigo en el 49,979 % de los p ≡ 3 (mod 4).
 - La predicción del modelo de Jain queda a menos del 1,2 % de A(x) entre 10⁹ y 10¹⁴; en
   10¹⁴ da 211 422, frente a 211 588 reales.
+
+### Lema 6 (cota de Stewart) en Lean
+- Nuevo `lean/Erdos1073/Stewart.lean`: para todo primo p, todo residuo c y todo intervalo
+  [a, a+N) con a + N ≤ p, el número J de n del intervalo con n! ≡ c cumple J³ ≤ 27N²
+  (`card_factorial_eq_cube_le`); en particular g(p)³ ≤ 27p² (`card_witnesses_cube_le`).
+- Es la única entrada del Teorema 1 propia de los factoriales; el resto de la demostración es
+  criba (Mertens), que Mathlib v4.34.1 no tiene.
+- La demostración es la clásica de Stewart (raíces del polinomio X(X+1)⋯(X+h−1) − 1), con una
+  variante del recuento que evita ordenar las soluciones. Compiló a la primera (44 s) y solo usa
+  los tres axiomas estándar. `check_lean.sh` informa ahora de 15 teoremas.
+
+### Verificación independiente hasta 10¹³
+- `verify_sweep` v3 a 10¹³: IDÉNTICO al barrido principal (732 657 pares, 177 291 661 648 primos
+  procesados, 1 232 s con 13 hilos).
+- Fuerza bruta a 10⁹: idéntica (1 837 compuestos). `check_table` a 10¹³: 78 773 filas, 0 fallos.
+

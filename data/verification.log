@@ -1,0 +1,51 @@
+# Verification log, Erdős Problem #1073 (proof.md, section 5)
+#
+# Copied from the local run logs (data/raw/verify_runs.log, data/raw/queue.log), which are not
+# published because data/raw/ holds multi-GB intermediate files. Machine: Apple M5 Pro,
+# 15 cores, macOS. Times are wall-clock seconds. All runs on 2026-12-20/21.
+#
+# Programs (all in code/):
+#   sweep.c        main computation (stage 1: pairs (n, q) with q | n!+1, n < min(q, X/q))
+#   verify_sweep.c independent stage 1: every prime q <= (X-1)/2, every n from 1, integer
+#                  Montgomery arithmetic, its own segmented sieve; prints the number of primes
+#                  processed, which must be pi((X-1)/2) - 1
+#   brute.c        membership from the definition, for every composite u < X (Lemma 1 only)
+#   check_table.c  re-verifies every row of a final table with exact 128-bit arithmetic
+#
+# "sha256" = first 16 hex digits of the SHA-256 of the data lines (comment lines removed).
+# For verify_sweep the two hashes are of the pair lists of sweep.c ("main") and verify_sweep.c.
+# For brute they are of the (u, witnesses) columns of data/list_X.txt restricted to u < X
+# ("list") and of the brute-force output.
+
+## 1. Independent stage 1 (verify_sweep.c against sweep.c)
+#
+# Verifier versions: v1 = git commit fc794b5 (slow reference version); v2 = intermediate
+# rewrite with an off-by-one error at block boundaries (it processed some primes twice; caught
+# by the DIFFERENT line below; superseded); v2-fixed = v2 with the fix, the block-cover
+# self-check and the prime count; v3 = final version (code/verify_sweep.c), v2-fixed with a
+# bit sieve.
+
+v1        X=10^12 pairs=251637 main=cf5e46ed85caeb26 verify=cf5e46ed85caeb26 -> IDENTICAL (715 s, 13 threads)
+v2        X=10^11 pairs=87506 main=0738b2837b3e95e6 verify=0738b2837b3e95e6 -> IDENTICAL (25 s, 13 threads)
+v2        X=10^12 pairs=251641 main=cf5e46ed85caeb26 verify=47f3bd61adb20f51 -> DIFFERENT (265 s, 13 threads)  [4 duplicated pairs; bug fixed]
+v2-fixed  X=10^11 primes=2119654577 pairs=87506 main=0738b2837b3e95e6 verify=0738b2837b3e95e6 -> IDENTICAL (24 s, 13 threads)
+v2-fixed  X=10^12 primes=19308136141 pairs=251637 main=cf5e46ed85caeb26 verify=cf5e46ed85caeb26 -> IDENTICAL (260 s, 13 threads)
+v3        X=10^9  primes=26355866 pairs=10738 main=a1f58dbbb0806dce verify=a1f58dbbb0806dce -> IDENTICAL (1 s, 2 threads)
+v3        X=10^10 primes=234954222 pairs=30529 main=87a235d0a438b9d8 verify=87a235d0a438b9d8 -> IDENTICAL (9 s, 2 threads)
+v3        X=10^11 primes=2119654577 pairs=87506 main=0738b2837b3e95e6 verify=0738b2837b3e95e6 -> IDENTICAL (12 s, 13 threads)
+v3        X=10^12 primes=19308136141 pairs=251637 main=cf5e46ed85caeb26 verify=cf5e46ed85caeb26 -> IDENTICAL (122 s, 13 threads)
+v3        X=10^13 primes=177291661648 pairs=732657 main=aaa3c12cc1547c1a verify=aaa3c12cc1547c1a -> IDENTICAL (1232 s, 13 threads)
+
+## 2. Brute force from the definition (brute.c)
+#
+# The 10^9 run was made twice (identical results); 10^6, 10^8 and 2*10^8 were compared again
+# with the final list data/list_100000000000000.txt.
+
+X=10^6    u=131  list=97143cd4f5bb48bb brute=97143cd4f5bb48bb -> IDENTICAL
+X=10^8    u=719  list=1336ea9e91158ffb brute=1336ea9e91158ffb -> IDENTICAL
+X=2*10^8  u=960  list=766cc69ce5da4320 brute=766cc69ce5da4320 -> IDENTICAL
+X=10^9    u=1837 list=2e410711fde08ead brute=2e410711fde08ead -> IDENTICAL (62 s, 13 threads)
+
+## 3. Certificates of the final tables (check_table.c)
+
+data/list_10000000000000.txt  X=10^13: 78773 rows, 0 failures, expected count 78773: OK

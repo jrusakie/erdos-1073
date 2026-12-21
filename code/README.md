@@ -26,7 +26,7 @@ fusing the floating-point operations whose exactness is proved in Lemma C1 of `p
 | `combine.py` | Stage 2: rebuilds every composite u < X from the pairs sharing the same n. `combine.py PAIRS X LIST [COUNTS]`. |
 | `run_main.sh` | Stage 1 + 2 for one X: `run_main.sh X [THREADS]` → `data/list_X.txt`, `data/counts_X.txt`. |
 | `verify_sweep.c` | Independent stage 1, written separately: every prime q ≤ (X−1)/2 and every n from 1 (no shortcut n₀(q)), Montgomery integer arithmetic, no floating point, its own sieve with a block-cover self-check; prints the number of primes processed, π((X−1)/2) − 1. Same output format. `verify_sweep X THREADS OUT`. |
-| `run_verify.sh` | `run_verify.sh X [THREADS]`: runs `verify_sweep` and compares its pair list with the main one (data lines only); appends the result and the prime count to `data/raw/verify_runs.log`. |
+| `run_verify.sh` | `run_verify.sh X [THREADS]`: runs `verify_sweep` and compares its pair list with the main one (data lines only); appends the result and the prime count to `data/raw/verify_runs.log` (not published; the curated copy is `data/verification.log`). |
 | `brute.c` | Definition-level check: for every odd composite u < X, tests every n < P⁻(u) (Lemma 1). `brute X THREADS OUT` (X ≤ 2^40). |
 | `run_brute.sh` | `run_brute.sh X LIST [THREADS]`: runs `brute` and compares (u, witnesses) with a list. |
 | `check_table.c` | Re-verifies every row of a final list with exact 128-bit arithmetic: factorization, primality of the factors (deterministic Miller–Rabin), n!+1 ≡ 0 (mod u) for each witness, n < P⁻(u). `check_table LIST X THREADS [EXPECTED]`. |
