@@ -155,7 +155,7 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   Σ_{p<Y} g(p)·C(p+s−4, s−1) elementos, con g definida exactamente como en `proof.md`. También
   g(p)³ ≤ 27p². Con esto, todas las piezas del Teorema 1 propias de los factoriales (Lemas 1, 2,
   5 y 6) están formalizadas; falta solo la parte de criba (Hecho 7, Lema 8 y los pasos 2–3), que
-  necesita los teoremas de Mertens. `check_lean.sh` informa ahora de 20 teoremas.
+  necesita los teoremas de Mertens. `check_lean.sh` informa ahora de 21 teoremas (incluida la forma con conjuntos: el conjunto es finito y H_s(Y) cumple la cota).
 
 ### Verificación independiente hasta 10¹³
 - `verify_sweep` v3 a 10¹³: IDÉNTICO al barrido principal (732 657 pares, 177 291 661 648 primos

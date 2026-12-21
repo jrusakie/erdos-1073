@@ -23,12 +23,13 @@ labelled proved, cited, heuristic, computed or formal.
    erdosproblemaday.com. The pair lists of the main program are reproduced by an independent
    implementation, and every listed u is re-certified with exact arithmetic.
 3. **Heuristics (§4).** The Beeren–Harvey–Trudgian model, transferred to
-   g(p) = #{n < p : p | n!+1}, is tested against the exact g(p) for all 664 579 primes below
-   10^7. Jain's model for A(x) is within 1.2 % of the data for 10^9 ≤ x ≤ 10^14.
+   g(p) = #{1 ≤ n < p : p | n!+1}, is tested against the exact g(p) for all 664 579 primes
+   below 10^7. Jain's model for A(x) is within 1.2 % of the data for 10^9 ≤ x ≤ 10^14.
 4. **Lean 4 (formal, §6).** The elementary lemmas (Lemmas 1–3, Corollary 4), the new
    counting lemma (Lemma 5) and Stewart's bound (Lemma 6, in the exact form J³ ≤ 27N²),
-   which are the inputs of Theorem 1 specific to factorials; a verified decision procedure, A(10^4) = 28 evaluated by the Lean kernel, and 960 ≤ A(2·10^8) from
-   960 kernel-checked certificates, all stated for `Erdos1073.A` exactly as defined in
+   which are the inputs of Theorem 1 specific to factorials; a verified decision procedure,
+   A(10^4) = 28 evaluated by the Lean kernel, and 960 ≤ A(2·10^8) from 960 kernel-checked
+   certificates. Everything is stated for `Erdos1073.A` exactly as defined in
    formal-conjectures. No `sorry`, no `native_decide`.
 
 ## How to check

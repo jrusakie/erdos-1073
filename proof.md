@@ -544,7 +544,7 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 |---|---|
 | `Basic.lean` | Lemma 1 (`lt_of_prime_dvd_factorial_add_one`, `witness_lt_minFac`, `witness_mul_self_lt`); Lemma 3 (`factorial_mul_factorial_reflect`, `prime_dvd_factorial_add_one_iff`); the middle index (`middle_factorial_sq`, `not_dvd_middle_of_mod_four_eq_one`); odd pairs (`reflect_odd`). |
 | `Elementary.lean` | Lemma 2 (`cardFactors_factorial_add_one_le`, with `factorial_add_one_le_pow`) and Corollary 4 (`mul_dvd_factorial_add_one_iff`, stated with D_{q−p} = (q−p)! − (−1)^{q−p} in ℤ). |
-| `Lemma5.lean` | Lemma 5 (`card_le_sum_g_choose`: every finite set of composite u with a witness, Ω(u) = s ≥ 2 and P⁻(u) < Y has at most Σ_{p<Y} g(p)·C(p+s−4, s−1) elements, with g exactly as in §0); the count of multisets (`card_finset_sym`); g(p)³ ≤ 27p² (`g_cube_le`). |
+| `Lemma5.lean` | Lemma 5 (`H_finite_and_ncard_le`: the set of composite u with a witness, Ω(u) = s ≥ 2 and P⁻(u) < Y is finite and has at most Σ_{p<Y} g(p)·C(p+s−4, s−1) elements, with g exactly as in §0; `card_le_sum_g_choose`, the same for finite subsets); the count of multisets (`card_finset_sym`); g(p)³ ≤ 27p² (`g_cube_le`). |
 | `Stewart.lean` | Lemma 6 in the exact form J³ ≤ 27N² for every residue and every interval [a, a+N) with a + N ≤ p (`card_factorial_eq_cube_le`), its root-counting step (`card_shift_le`), and g(p)³ ≤ 27p² (`card_witnesses_cube_le`). |
 | `Decide.lean` | A decision procedure `memB` (trial division for P⁻(u), then a loop testing u ∣ n!+1 for n < P⁻(u)), proved correct (`memB_iff`), and `A_eq_card`: A x is the cardinality of a decidable finite set. |
 | `Count.lean` | `A_10000 : A 10000 = 28`, by kernel evaluation of `memB` on all u < 10^4. |

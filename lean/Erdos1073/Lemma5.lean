@@ -183,4 +183,28 @@ theorem card_le_sum_g_choose (s Y : ℕ) (hs : 2 ≤ s) (S : Finset ℕ)
       _ = u' := hmul'
   exact (Finset.card_le_card_of_injOn code hmaps hinj).trans (card_triples_le s Y hs)
 
+/-- **Lemma 5 of proof.md**, set form: for `s ≥ 2` the set `H` of composite `u` that have a
+witness, with `Ω(u) = s` and least prime factor `< Y`, is finite, and its number of elements
+`H_s(Y)` is at most `∑_{p < Y prime} g(p) * C(p + s - 4, s - 1)`. -/
+theorem H_finite_and_ncard_le (s Y : ℕ) (hs : 2 ≤ s) :
+    {u : ℕ | u.Composite ∧ (∃ n, n ! + 1 ≡ 0 [MOD u]) ∧ cardFactors u = s ∧ u.minFac < Y}.Finite ∧
+    {u : ℕ | u.Composite ∧ (∃ n, n ! + 1 ≡ 0 [MOD u]) ∧ cardFactors u = s ∧
+      u.minFac < Y}.ncard ≤
+      ∑ p ∈ (Finset.range Y).filter Nat.Prime, g p * (p + s - 4).choose (s - 1) := by
+  set H := {u : ℕ | u.Composite ∧ (∃ n, n ! + 1 ≡ 0 [MOD u]) ∧ cardFactors u = s ∧
+    u.minFac < Y} with hH
+  have hsub : H ⊆ Set.Iic (Y ! + 1) := by
+    intro u hu
+    obtain ⟨hcomp, ⟨n, hn⟩, -, hY⟩ := hu
+    have hnp : n < u.minFac := witness_lt_minFac (by have := hcomp.1; omega) hn
+    have hdvd : u ∣ n ! + 1 := Nat.modEq_zero_iff_dvd.1 hn
+    have h1 : u ≤ n ! + 1 := Nat.le_of_dvd (by omega) hdvd
+    have h2 : n ! ≤ Y ! := Nat.factorial_le (by omega)
+    show u ≤ Y ! + 1
+    omega
+  have hfin : H.Finite := (Set.finite_Iic _).subset hsub
+  refine ⟨hfin, ?_⟩
+  rw [Set.ncard_eq_toFinset_card H hfin]
+  exact card_le_sum_g_choose s Y hs hfin.toFinset (fun u hu => (hfin.mem_toFinset).mp hu)
+
 end Erdos1073

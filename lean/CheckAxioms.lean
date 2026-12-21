@@ -19,6 +19,7 @@ import Erdos1073
 #print axioms Erdos1073.card_finset_sym
 #print axioms Erdos1073.card_le_sum_g_choose
 #print axioms Erdos1073.g_cube_le
+#print axioms Erdos1073.H_finite_and_ncard_le
 #print axioms Erdos1073.A_eq_card
 #print axioms Erdos1073.card_le_A
 #print axioms Erdos1073.A_10000

@@ -9,3 +9,12 @@ __pycache__/
 lean/.lake/
 notes/raw/
 submission/
+# lists and counts from the small re-runs of COMPROBACIONES.md (only 1e12, 1e13, 1e14 are published)
+data/list_*.txt
+data/counts_*.txt
+!data/list_1000000000000.txt
+!data/list_10000000000000.txt
+!data/list_100000000000000.txt
+!data/counts_1000000000000.txt
+!data/counts_10000000000000.txt
+!data/counts_100000000000000.txt
