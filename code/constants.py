@@ -2,25 +2,34 @@
 """
 constants.py -- numerical values of the constants in Theorem 1 of proof.md.
 
-c1 = sum_{s>=2} (s+1) * log((s+1)/2)^(s-1) / (s-1)!          (crude explicit form)
-c0 = sum_{s>=2} I_s(1/(s+1))                                     (sharp form)
+If M(p) = #{1 <= n <= p-1 : p | n!+1} satisfies M(p) <= C p^theta, the method of
+proof.md section 2 gives  A(x) <= (c(theta) + o(1)) x / log x  with
 
-where I_s(alpha) is the density (in units of x/log x) of integers u <= x with exactly
-s prime factors (with multiplicity), all >= x^alpha:
+    c(theta)   = sum_{s>=2} I_s(1/(s+theta))                                 (sharp form)
+    c_e(theta) = sum_{s>=2} (s+theta) * log((s+theta)/2)^(s-1) / (s-1)!       (elementary form)
+
+theta = 1   : trivial bound M(p) <= p-1                (c0 and c1 of the first draft)
+theta = 2/3 : M(p) <= 3 p^(2/3), Lemma 8 of proof.md   (Theorem 1)
+theta = 1/2 : shown only for comparison (not proved here)
+
+I_s(alpha) is the density (in units of x/log x) of integers u <= x with exactly s prime
+factors (with multiplicity), all >= x^alpha:
     I_1(g) = 1  (0 < g <= 1),
-    I_s(a) = int_a^{1/s} I_{s-1}(t/(1-t)) dt / (t(1-t)).
+    I_s(a) = int_a^{1/s} I_{s-1}(t/(1-t)) dt / (t(1-t)),
+and I_2(a) = log((1-a)/a) in closed form (used as a check).
 Pure Python, no dependencies.
 """
 import math
 
 
-def c1(terms=60):
-    return sum((s + 1) * math.log((s + 1) / 2) ** (s - 1) / math.factorial(s - 1) for s in range(2, terms))
+def c_elem(theta, terms=80):
+    return sum((s + theta) * math.log((s + theta) / 2) ** (s - 1) / math.factorial(s - 1)
+               for s in range(2, terms))
 
 
-def make_I(smax, N=20000):
-    """Tabulate I_s on uniform grids of [0, 1/s] (exclusive of 0) for s <= smax."""
-    tables = {1: None}
+def make_I(smax, N=40000):
+    """Tabulate I_s on uniform grids of (0, 1/s] for s <= smax (cumulative trapezoid)."""
+    tables = {}
 
     def I(s, g):
         if s == 1:
@@ -42,21 +51,28 @@ def make_I(smax, N=20000):
         grid = [lo + i * h for i in range(N + 1)]
         f = [I(s - 1, t / (1 - t)) / (t * (1 - t)) for t in grid]
         vals = [0.0] * (N + 1)
-        for i in range(N - 1, -1, -1):          # cumulative trapezoid from the top
+        for i in range(N - 1, -1, -1):
             vals[i] = vals[i + 1] + 0.5 * h * (f[i] + f[i + 1])
         tables[s] = (grid, vals)
     return I
 
 
-def c0(smax=12):
-    I = make_I(smax)
-    parts = [(s, I(s, 1.0 / (s + 1))) for s in range(2, smax + 1)]
+def c_sharp(theta, I, smax):
+    parts = [(s, I(s, 1.0 / (s + theta))) for s in range(2, smax + 1)]
     return sum(v for _, v in parts), parts
 
 
 if __name__ == "__main__":
-    print(f"c1 = {c1():.6f}")
-    total, parts = c0()
-    for s, v in parts:
-        print(f"  I_{s}(1/{s+1}) = {v:.6f}")
-    print(f"c0 = {total:.6f}   (log 2 = {math.log(2):.6f})")
+    smax = 12
+    I = make_I(smax)
+    # closed-form check for s = 2
+    for a in (1 / 3, 3 / 8, 2 / 5):
+        assert abs(I(2, a) - math.log((1 - a) / a)) < 1e-6, (a, I(2, a))
+    for name, theta in (("1", 1.0), ("2/3", 2 / 3), ("1/2", 0.5)):
+        total, parts = c_sharp(theta, I, smax)
+        print(f"theta = {name}:")
+        for s, v in parts:
+            if v > 5e-7:
+                print(f"    I_{s}(1/({s}+{name})) = {v:.6f}")
+        print(f"  c({name})   = {total:.6f}")
+        print(f"  c_e({name}) = {c_elem(theta):.6f}")
