@@ -10,9 +10,12 @@
  * n < u/q < X/q.  Hence every prime factor q of every counted u is found together
  * with the witness n, and stage 2 (combine.py) rebuilds all such u from the pairs.
  *
- * Arithmetic.  For q*q >= X ("large q") we have n! mod q < q and n < X/q, so the
- * product f*n < X <= 2^52 is exact in IEEE double; the quotient floor(f*n/q) is
- * estimated with a precomputed reciprocal and corrected by one step, all exactly.
+ * Arithmetic.  For q*q >= X ("large q") we have 1 <= f = n! mod q < q and n < X/q,
+ * so the product p = f*n < X <= 2^52 is exact in IEEE double.  With inv = fl(1/q),
+ * t = fl(p*inv) differs from p/q by less than (p/q)*2^-52 < 1/q, while p/q is at
+ * distance >= 1/q from every integer (q is prime and q does not divide p, because
+ * f != 0 and n < q).  Hence floor(t) = floor(p/q) exactly and fma(-floor(t), q, p)
+ * is exactly p mod q: no correction step is needed (proof.md, Lemma C1).
  * For q*q < X ("small q") we work modulo M = q^a (M < X <= 2^52); the product f*n is
  * formed exactly modulo 2^64, the quotient estimate comes from doubles (error < 1
  * because f*n/M < n < 2^26), and the remainder is recovered exactly.
@@ -23,6 +26,7 @@
  *
  * Usage: sweep X THREADS OUTFILE
  */
+#include <arm_neon.h>
 #include <math.h>
 #include <pthread.h>
 #include <stdatomic.h>
@@ -44,7 +48,9 @@ static u64 FACT[21];   /* exact n! for n <= 20 */
 
 /* ------------------------------------------------------------------ hits */
 typedef struct { u64 n, q; uint32_t v; } hit_t;
-typedef struct { hit_t *a; size_t len, cap; u64 iters, primes_small, primes_large; } hitbuf_t;
+typedef struct { hit_t *a; size_t len, cap; u64 iters, primes_small, primes_large; double tA, tB; } hitbuf_t;
+
+static double now_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 
 static void hb_push(hitbuf_t *b, u64 n, u64 q, uint32_t v) {
     if (b->len == b->cap) {
@@ -89,106 +95,152 @@ static inline u64 inv64(u64 q) {  /* q^{-1} mod 2^64, q odd (Newton) */
     return x;
 }
 
-static void do_small_q(u64 q, hitbuf_t *hb) {
-    /* M = q^a, a maximal with q^a <= X-1 */
-    u64 M = q; int a = 1;
-    while ((u128)M * q <= X - 1) { M *= q; a++; }
-    double invM = 1.0 / (double)M;
-    u64 qinv = inv64(q), lim = UINT64_MAX / q;
-    int n0 = n0_of(q);
-    u64 f = FACT[n0] % M;         /* n0 <= 20 */
-    u64 n = (u64)n0;
-    u64 iters = 0;
-    for (;;) {
-        u64 y = f + 1;            /* n!+1 mod M, in [1, M] */
-        if (y * qinv <= lim) {    /* q | y */
-            uint32_t v = 0;
-            if (y == M) v = (uint32_t)a;
-            else { u64 t = y; while (t % q == 0) { t /= q; v++; } }
-            hb_push(hb, n, q, v);
+/* f*n mod M for f < M < 2^52, n < 2^26: product exact mod 2^64, quotient estimate from
+ * doubles within 1 of the truth (relative error < 2^-51 on a quotient < 2^26), remainder
+ * recovered exactly and corrected once. */
+static inline u64 mulmod_small(u64 f, u64 n, double nd, u64 M, double invM) {
+    u64 lo = f * n;
+    u64 qe = (u64)((double)f * nd * invM);
+    i64 r = (i64)(lo - qe * M);
+    r += (r < 0) ? (i64)M : 0;
+    r -= ((u64)r >= M) ? (i64)M : 0;
+    return (u64)r;
+}
+
+static void small_hit(u64 n, u64 q, u64 y, u64 M, int a, hitbuf_t *hb) {
+    uint32_t v = 0;                 /* q | y, y = n!+1 mod M in [1, M] */
+    if (y == M) v = (uint32_t)a;
+    else { u64 t = y; while (t % q == 0) { t /= q; v++; } }
+    hb_push(hb, n, q, v);
+}
+
+#define KA 8   /* small primes per interleaved batch */
+
+static void do_small_batch(const u64 *qs, int cnt, hitbuf_t *hb) {
+    u64 q[KA], M[KA], qinv[KA], lim[KA], f[KA];
+    double invM[KA]; int a[KA];
+    int n0min = 99; u64 emin = UINT64_MAX;
+    for (int i = 0; i < KA; i++) {
+        if (i < cnt) {
+            q[i] = qs[i];
+            M[i] = q[i]; a[i] = 1;          /* M = q^a, a maximal with q^a <= X-1 */
+            while ((u128)M[i] * q[i] <= X - 1) { M[i] *= q[i]; a[i]++; }
+            int n0 = n0_of(q[i]);
+            if (n0 < n0min) n0min = n0;
+            if (q[i] - 1 < emin) emin = q[i] - 1;
+        } else {                             /* idle lane: f stays 0, never a hit */
+            q[i] = 3; M[i] = 3; a[i] = 1;
         }
-        if (n == q - 1) break;
-        n++;
-        u64 lo = f * n;                                   /* exact mod 2^64 */
-        u64 qe = (u64)((double)f * (double)n * invM);     /* within 1 of the true quotient */
-        i64 r = (i64)(lo - qe * M);
-        if (r < 0) r += (i64)M; else if ((u64)r >= M) r -= (i64)M;
-        f = (u64)r;
-        iters++;
+        invM[i] = 1.0 / (double)M[i];
+        qinv[i] = inv64(q[i]); lim[i] = UINT64_MAX / q[i];
     }
-    /* Wilson: (q-1)! = -1 mod q, and here f = (q-1)! mod M */
-    if ((f + 1) % q != 0) {
-        fprintf(stderr, "WILSON CHECK FAILED for q=%llu (arithmetic error or q not prime)\n",
-                (unsigned long long)q);
-        exit(3);
+    u64 s = (u64)n0min;                      /* s < every q[i] */
+    for (int i = 0; i < KA; i++) {
+        f[i] = (i < cnt) ? FACT[s] % M[i] : 0;
+        if (i < cnt && (f[i] + 1) * qinv[i] <= lim[i]) small_hit(s, q[i], f[i] + 1, M[i], a[i], hb);
     }
-    hb->iters += iters;
-    hb->primes_small++;
+    for (u64 n = s + 1; n <= emin; n++) {
+        double nd = (double)n;
+        int hit = 0;
+#pragma clang loop unroll(full)
+        for (int i = 0; i < KA; i++) {
+            f[i] = mulmod_small(f[i], n, nd, M[i], invM[i]);
+            hit |= ((f[i] + 1) * qinv[i] <= lim[i]);
+        }
+        if (hit)
+            for (int i = 0; i < cnt; i++)
+                if ((f[i] + 1) * qinv[i] <= lim[i]) small_hit(n, q[i], f[i] + 1, M[i], a[i], hb);
+    }
+    hb->iters += (emin - s) * (u64)cnt;
+    for (int i = 0; i < cnt; i++) {
+        u64 ff = f[i];
+        for (u64 n = emin + 1; n <= q[i] - 1; n++) {
+            ff = mulmod_small(ff, n, (double)n, M[i], invM[i]);
+            if ((ff + 1) * qinv[i] <= lim[i]) small_hit(n, q[i], ff + 1, M[i], a[i], hb);
+        }
+        hb->iters += q[i] - 1 - emin;
+        /* Wilson: (q-1)! = -1 mod q; here ff = (q-1)! mod M */
+        if ((ff + 1) % q[i] != 0) {
+            fprintf(stderr, "WILSON CHECK FAILED for q=%llu (arithmetic error or q not prime)\n",
+                    (unsigned long long)q[i]);
+            exit(3);
+        }
+        hb->primes_small++;
+    }
 }
 
 /* ----------------------------------------------------- large-q worker */
-#define K 8   /* primes processed in an interleaved batch */
+#define K 16          /* primes per interleaved batch (8 NEON vectors of 2 doubles) */
+#define NV (K / 2)
 
+/* one prime, n = nfrom..nto, starting from f = (nfrom-1)! mod q */
 static void finish_lane(u64 q, double qd, double inv, double f, u64 nfrom, u64 nto, hitbuf_t *hb) {
+    double qm1 = qd - 1.0;
     for (u64 n = nfrom; n <= nto; n++) {
-        double p = f * (double)n;
-        double qe = floor(p * inv);
-        double r = fma(-qe, qd, p);
-        if (r < 0) r += qd; else if (r >= qd) r -= qd;
-        f = r;
-        if (f == qd - 1.0) hb_push(hb, n, q, 1);
+        double p = f * (double)n;          /* exact: p < X <= 2^52 */
+        double qe = floor(p * inv);        /* exactly floor(p/q), Lemma C1 */
+        f = fma(-qe, qd, p);               /* exactly p mod q */
+        if (f == qm1) hb_push(hb, n, q, 1);
     }
-    hb->iters += (nto >= nfrom) ? nto - nfrom + 1 : 0;
+    if (nto >= nfrom) hb->iters += nto - nfrom + 1;
+}
+
+static void do_large_scalar(u64 q, hitbuf_t *hb) {
+    u64 nmax = (X - 1) / q;
+    int n0 = n0_of(q);
+    if ((u64)n0 > nmax) return;
+    double qd = (double)q, iv = 1.0 / qd, f = (double)(FACT[n0] % q);
+    if (f == qd - 1.0) hb_push(hb, (u64)n0, q, 1);
+    finish_lane(q, qd, iv, f, (u64)n0 + 1, nmax, hb);
 }
 
 static void do_large_batch(const u64 *qs, int cnt, hitbuf_t *hb) {
     double qd[K], inv[K], f[K], qm1[K];
     u64 nmax[K];
     int n0min = 99; u64 emin = UINT64_MAX;
+    hb->primes_large += (u64)cnt;
+    n0min = n0_of(qs[0]);                 /* primes arrive increasing; n0 is nondecreasing */
     for (int i = 0; i < cnt; i++) {
         nmax[i] = (X - 1) / qs[i];
-        int n0 = n0_of(qs[i]);
-        if (n0 < n0min) n0min = n0;
         if (nmax[i] < emin) emin = nmax[i];
     }
-    for (int i = cnt; i < K; i++) { nmax[i] = 0; }
-    hb->primes_large += (u64)cnt;
-    if ((u64)n0min > emin) {
-        /* some lanes may still have work beyond emin */
-        for (int i = 0; i < cnt; i++) {
-            int n0 = n0_of(qs[i]);
-            if ((u64)n0 > nmax[i]) continue;
-            u64 q = qs[i];
-            double qdd = (double)q, iv = 1.0 / qdd, ff = (double)(FACT[n0] % q);
-            if (ff == qdd - 1.0) hb_push(hb, (u64)n0, q, 1);
-            finish_lane(q, qdd, iv, ff, (u64)n0 + 1, nmax[i], hb);
-        }
+    if (cnt < K / 2 || (u64)n0min + 8 > emin) {   /* short loops: plain scalar code */
+        for (int i = 0; i < cnt; i++) do_large_scalar(qs[i], hb);
         return;
     }
     u64 s = (u64)n0min;
     for (int i = 0; i < K; i++) {
-        u64 q = (i < cnt) ? qs[i] : 3;  /* dummy lanes use q=3, results ignored */
-        qd[i] = (double)q; inv[i] = 1.0 / qd[i]; qm1[i] = qd[i] - 1.0;
-        f[i] = (double)(FACT[s] % q);
-        if (i < cnt && f[i] == qm1[i]) hb_push(hb, s, q, 1);
+        if (i < cnt) {
+            u64 q = qs[i];
+            qd[i] = (double)q; inv[i] = 1.0 / qd[i]; qm1[i] = qd[i] - 1.0;
+            f[i] = (double)(FACT[s] % q);          /* s < q, so f != 0 */
+            if (f[i] == qm1[i]) hb_push(hb, s, q, 1);
+        } else {                                    /* idle lane: f stays 0 */
+            qd[i] = 1e15; inv[i] = 1e-15; qm1[i] = -1.0; f[i] = 0.0;
+        }
+    }
+    float64x2_t F[NV], Q[NV], I[NV], M1[NV];
+    for (int v = 0; v < NV; v++) {
+        F[v] = vld1q_f64(f + 2 * v); Q[v] = vld1q_f64(qd + 2 * v);
+        I[v] = vld1q_f64(inv + 2 * v); M1[v] = vld1q_f64(qm1 + 2 * v);
     }
     for (u64 n = s + 1; n <= emin; n++) {
-        double nd = (double)n;
-        int hit = 0;
-        for (int i = 0; i < K; i++) {
-            double p = f[i] * nd;
-            double qe = floor(p * inv[i]);
-            double r = fma(-qe, qd[i], p);
-            r = (r < 0) ? r + qd[i] : r;
-            r = (r >= qd[i]) ? r - qd[i] : r;
-            f[i] = r;
-            hit |= (r == qm1[i]);
+        float64x2_t nd = vdupq_n_f64((double)n);
+        uint64x2_t h = vdupq_n_u64(0);
+#pragma clang loop unroll(full)
+        for (int v = 0; v < NV; v++) {
+            float64x2_t p = vmulq_f64(F[v], nd);
+            float64x2_t qe = vrndmq_f64(vmulq_f64(p, I[v]));
+            F[v] = vfmsq_f64(p, qe, Q[v]);
+            h = vorrq_u64(h, vceqq_f64(F[v], M1[v]));
         }
-        if (hit) {
+        if (vgetq_lane_u64(h, 0) | vgetq_lane_u64(h, 1)) {
+            for (int v = 0; v < NV; v++) vst1q_f64(f + 2 * v, F[v]);
             for (int i = 0; i < cnt; i++)
                 if (f[i] == qm1[i]) hb_push(hb, n, qs[i], 1);
         }
     }
+    for (int v = 0; v < NV; v++) vst1q_f64(f + 2 * v, F[v]);
     hb->iters += (emin - s) * (u64)cnt;
     for (int i = 0; i < cnt; i++)
         if (nmax[i] > emin) finish_lane(qs[i], qd[i], inv[i], f[i], emin + 1, nmax[i], hb);
@@ -243,12 +295,16 @@ static void sieve_unit(unit_t un, hitbuf_t *hb, uint64_t *bits, u64 *nextm) {
 
 static void *worker(void *arg) {
     hitbuf_t *hb = (hitbuf_t *)arg;
+    double t0 = now_s();
     /* phase A: small q, largest first */
     for (;;) {
-        long i = atomic_fetch_sub(&small_next, 1);
+        long i = atomic_fetch_sub(&small_next, KA);
         if (i < 0) break;
-        do_small_q(SMALLQ[i], hb);
+        u64 qs[KA]; int c = 0;
+        for (long j = i; j > i - KA && j >= 0; j--) qs[c++] = SMALLQ[j];
+        do_small_batch(qs, c, hb);
     }
+    double t1 = now_s(); hb->tA = t1 - t0;
     /* phase B: large q, unit by unit */
     uint64_t *bits = malloc((SEGBITS / 64 + 1) * 8);
     u64 *nextm = malloc((NBP + 1) * sizeof(u64));
@@ -258,6 +314,7 @@ static void *worker(void *arg) {
         sieve_unit(UNITS[i], hb, bits, nextm);
     }
     free(bits); free(nextm);
+    hb->tB = now_s() - t1;
     return NULL;
 }
 
@@ -309,7 +366,7 @@ int main(int argc, char **argv) {
         size_t cap = 1024; UNITS = malloc(cap * sizeof(unit_t)); NUNITS = 0;
         u64 lo = SQ + 1;
         while (lo <= QMAX) {
-            u64 len = lo / 1024; if (len < (1ull << 22)) len = 1ull << 22;
+            u64 len = lo / 1024; if (len < 1024) len = 1024;   /* ~equal work per unit */
             u64 hi = lo + len; if (hi > QMAX + 1) hi = QMAX + 1;
             if (NUNITS == cap) { cap *= 2; UNITS = realloc(UNITS, cap * sizeof(unit_t)); }
             UNITS[NUNITS++] = (unit_t){lo, hi};
@@ -326,8 +383,9 @@ int main(int argc, char **argv) {
     for (int i = 0; i < NT; i++) pthread_create(&th[i], NULL, worker, &hb[i]);
     for (int i = 0; i < NT; i++) pthread_join(th[i], NULL);
     clock_gettime(CLOCK_MONOTONIC, &t1);
-    size_t total = 0; u64 iters = 0, ps = 0, pl = 0;
-    for (int i = 0; i < NT; i++) { total += hb[i].len; iters += hb[i].iters; ps += hb[i].primes_small; pl += hb[i].primes_large; }
+    size_t total = 0; u64 iters = 0, ps = 0, pl = 0; double tA = 0, tB = 0;
+    for (int i = 0; i < NT; i++) { total += hb[i].len; iters += hb[i].iters; ps += hb[i].primes_small; pl += hb[i].primes_large; tA += hb[i].tA; tB += hb[i].tB; }
+    fprintf(stderr, "thread-seconds: phase A (small q) %.1f, phase B (large q) %.1f\n", tA, tB);
     hit_t *all = malloc((total + 1) * sizeof(hit_t)); size_t k = 0;
     for (int i = 0; i < NT; i++) { memcpy(all + k, hb[i].a, hb[i].len * sizeof(hit_t)); k += hb[i].len; }
     qsort(all, total, sizeof(hit_t), cmp_hit);
