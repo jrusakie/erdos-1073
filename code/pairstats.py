@@ -6,7 +6,7 @@ For every prime q <= sqrt(X) the sweep lists ALL n < q with q | n!+1 (n < min(q,
 so the file determines exactly
     g(p) = #{1 <= n <= p-1 : p | n!+1}            (Hardy-Subbarao 2002, Problems C and D)
 for all primes p <= sqrt(X), and
-    N(y) = #{(p, q) primes : p < q <= y, q | (p-1)!+1}     (proof.md, Proposition 3)
+    N(y) = #{(p, q) primes : p < q <= y, q | (p-1)!+1}
 for y <= sqrt(X)  (proof.md, Remark 3).
 
 Checks (consequences of Lemma 3 of proof.md, so any failure means corrupted data):
@@ -18,7 +18,12 @@ Checks (consequences of Lemma 3 of proof.md, so any failure means corrupted data
 Model (proof.md section 4.3; the model of Beeren-Harvey-Trudgian 2013 transferred to g(p)):
 g(p) = 1 + B + 2*Pois(1/4) + Pois(1/2), where B ~ Bernoulli(1/2) if p = 3 mod 4 (the middle
 index n = (p-1)/2) and B = 0 if p = 1 mod 4.  Goodness of fit: chi-square over the bins
-g = 1..7 and g >= 8 (7 degrees of freedom, no fitted parameter), for all p and by range of p.
+g = 1..7 and g >= 8 (7 degrees of freedom, no fitted parameter), for all p and by range of p;
+the model mass of the bin g >= 8 is 1 - sum_{k<=7} P(g = k).
+
+External check: [BHT13, Table 2] (arXiv:1310.2691) counts the primes p = 3 mod 4 below X,
+p = 3 included, and those with ((p-1)/2)! = +1 mod p.  For p >= 5 in that class
+((p-1)/2)! = +-1, and it is -1 exactly when (p-1)/2 is a witness, so the file gives both counts.
 """
 import math
 import sys
@@ -105,8 +110,10 @@ def main():
         mean = sum(len(inc.get(p, [])) for p in ps) / len(ps)
         md = model_dist(r)
         mmean = sum(k * md[k] for k in range(len(md)))
+        gmax = max(cnt)
+        at_max = [p for p in ps if len(inc.get(p, [])) == gmax]
         print(f"# p = {r} mod 4, 5 <= p <= {Y}: {len(ps)} primes; mean g = {mean:.4f} (model {mmean:.4f}); "
-              f"max g = {max(cnt)} (at p = {max(ps, key=lambda p: len(inc.get(p, [])))})")
+              f"max g = {gmax}, reached by {len(at_max)} primes: {' '.join(map(str, at_max[:10]))}")
         print("#   k  observed  fraction  model")
         for k in range(1, max(cnt) + 1):
             print(f"    {k:2d} {cnt.get(k, 0):9d}  {cnt.get(k, 0) / len(ps):.5f}  {md[k] if k < len(md) else 0:.5f}")
@@ -123,11 +130,14 @@ def main():
             chi, df, zs = 0.0, -1, []
             for lo, hi in bins:
                 o = sum(c for k, c in c2.items() if lo <= k <= hi)
-                e = len(sub) * (sum(md[k] for k in range(lo, min(hi, len(md) - 1) + 1)))
+                if hi < len(md):
+                    e = len(sub) * sum(md[k] for k in range(lo, hi + 1))
+                else:                         # last bin: the whole tail k >= lo
+                    e = len(sub) * (1.0 - sum(md[k] for k in range(lo)))
                 if e > 0:
                     chi += (o - e) ** 2 / e; df += 1; zs.append((o - e) / math.sqrt(e))
             print(f"#   {lo_p} <= p <= {min(hi_p, Y)}: {len(sub)} primes, chi-square (bins 1..7, >=8) = "
-                  f"{chi:.2f}, {df} d.f., p-value {chi2_sf(chi, df):.3g}; z by bin: "
+                  f"{chi:.2f}, {df} d.f., p-value {chi2_sf(chi, df):.4g}; z by bin: "
                   + " ".join(f"{z:+.1f}" for z in zs))
 
     # middle index for p = 3 mod 4 (the Bernoulli term B; Mordell: sign of ((p-1)/2)! is -1 iff h(-p) = 1 mod 4)
@@ -135,6 +145,14 @@ def main():
     mid = sum(1 for p in ps3 if (p - 1) // 2 in set(inc.get(p, [])))
     print(f"# p = 3 mod 4, 5 <= p <= {Y}: middle index (p-1)/2 is a witness for {mid} of {len(ps3)} primes "
           f"(fraction {mid / len(ps3):.5f}; model 1/2)")
+    # [BHT13, Table 2]: primes p = 3 mod 4 below X (p = 3 included, 1! = +1) and those with ((p-1)/2)! = +1
+    for Xt in (10 ** 4, 10 ** 5, 10 ** 6, 10 ** 7):
+        if Xt - 1 > Y:
+            break
+        cls = [p for p in ps3 if p < Xt]
+        plus = sum(1 for p in cls if (p - 1) // 2 not in set(inc.get(p, [])))
+        print(f"# [BHT13, Table 2] X = {Xt}: primes p = 3 mod 4 below X: {len(cls) + 1}, "
+              f"with ((p-1)/2)! = +1: {plus + 1}")
 
     # N(y)
     print("# N(y) = #{(p,q): p<q<=y, q | (p-1)!+1}  vs  model sum_{q<=y} pi(q-1)/q")

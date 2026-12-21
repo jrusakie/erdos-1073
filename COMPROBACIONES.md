@@ -99,3 +99,25 @@ clang -O3 -mcpu=native -pthread -o code/bin/verify_sweep code/verify_sweep.c
 Debe terminar en `-> IDENTICAL`. Es un segundo programa, escrito por separado y con otra
 aritmética, que repite el cálculo sin atajos y compara su resultado, línea a línea, con el
 del punto 7. Los resultados de esta comparación hasta 10¹⁴ están en `data/verification.log`.
+
+## 9. El modelo heurístico, contra una suma hecha a mano (opcional, unos segundos)
+
+```sh
+clang -O3 -o code/bin/model code/model.c -lm
+python3 code/model_check.py
+```
+
+La última línea debe ser `MODEL CHECK OK`. El programa del modelo (§4.2 de `proof.md`)
+calcula su predicción agrupando muchos números en cada suma; este script la repite número a
+número, de la forma más directa posible, y compara las seis columnas.
+
+## 10. Una identidad de la §4.3, primo a primo (opcional, alrededor de un minuto)
+
+```sh
+clang -O2 -o code/bin/check_remark43 code/check_remark43.c
+./code/bin/check_remark43
+```
+
+La última línea debe ser `REMARK 4.3 CHECK OK`. Comprueba, para cada uno de los 41 536
+primos entre 5 y 500 000, todos los casos de la Observación 4.3, y reproduce dos cifras
+publicadas en 2013 por Beeren, Harvey y Trudgian (429 de 1 229, y su Tabla 2 hasta 10⁵).

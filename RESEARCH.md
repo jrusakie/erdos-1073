@@ -57,14 +57,15 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 ### Mejora del Teorema 1 (θ = 2/3)
 - **Nuevo Lema 5:** cuenta por el menor factor primo y el testigo:
   H_s(Y) ≤ Σ_{p<Y} g(p)·C(p+s−4, s−1).
-- **Con g(p) ≤ 3p^{2/3}** (Lema 8, prueba propia con constante explícita), la constante baja
+- **Con g(p) ≤ 3p^{2/3}** (Lema 8, hoy Lema 6; prueba propia con constante explícita), la constante baja
   de 0,8561 a **c = Σ_s I_s(3/(3s+2)) = 0,5925…**. La versión sin el Hecho 7 da 2,4333….
 - **Observación general:** g(p) ≤ p^{o(1)} implicaría A(x) = o(x/log x).
 - Pendiente: segunda revisión adversarial de la nueva §2.
 
 ### Heurística y distribución de g(p)
 - `code/model.c` es una implementación propia del modelo de Jain. Datos frente a modelo:
-  10⁸ → 719/753, 10⁹ → 1837/1819.
+  10⁸ → 719/753, 10⁹ → 1837/1819 (cifras de una versión con un error en los bucles; véase
+  «Tercera revisión»: con el cálculo exacto son 719/769 y 1837/1846).
 - Ley límite para g(p),
   g(p) = 1 + B + 2·Pois(1/4) + Pois(1/2), con B ~ Bernoulli(1/2) si p ≡ 3 (mod 4) y B = 0
   si p ≡ 1 (mod 4). Sale de la estructura de pares del Lema 3.
@@ -132,12 +133,15 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 
 ### g(p) hasta 10⁷ (664 579 primos)
 - Medias de 2,0018 y 2,4957, frente a 2 y 2,5 del modelo.
-- χ² global de 10,07 (p = 0,19) y 6,00 (p = 0,54).
+- χ² global de 10,08 (p = 0,18) y 6,01 (p = 0,54) (corregido tras la tercera revisión: la
+  última clase usa ahora la cola exacta del modelo).
 - La desviación de 2–3σ que se veía en p ≡ 1 (mod 4) entre 10⁶ y 3,16·10⁶ no se repite
-  entre 3,16·10⁶ y 10⁷ (χ² = 7,66, p = 0,36).
+  entre 3,16·10⁶ y 10⁷ (χ² = 7,64, p = 0,37).
 - El índice central es testigo en el 49,979 % de los p ≡ 3 (mod 4).
 - La predicción del modelo de Jain queda a menos del 1,2 % de A(x) entre 10⁹ y 10¹⁴; en
-  10¹⁴ da 211 422, frente a 211 588 reales.
+  10¹⁴ da 211 422, frente a 211 588 reales. **Superado:** esas cifras venían de una versión
+  de `model.c` con un error; con el cálculo exacto la diferencia máxima es 1,48 % (véase
+  «Tercera revisión»).
 
 ### Lema 6 (cota de Stewart) en Lean
 - Nuevo `lean/Erdos1073/Stewart.lean`: para todo primo p, todo residuo c y todo intervalo
@@ -175,3 +179,37 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   clasificación; hay que firmar siempre con el mismo nombre. La verificación de la cuenta es
   manual: usuario de GitHub y enlace a una entrega propia que aporte un repositorio propio.
 
+### Tercera revisión adversarial (`notes/review_proof_3.md`)
+- Veredicto: 0 errores fatales, 1 grave, 3 menores y 9 detalles. Ninguno afecta al Teorema 1,
+  a los valores exactos de A(x), a las listas ni a los enunciados formales.
+- **Grave: `model.c`.** Los bucles de los términos sin cuadrados con Ω ≥ 3 paraban un nivel
+  antes de tiempo y perdían el 63 % del término con Ω = 3 en 10¹⁴, así que la tabla de §4.2 y
+  la frase «a menos del 1,2 %» estaban mal. Corregido y, además, reescrito: `model.c` calcula
+  ahora el modelo exactamente para todo u compuesto coprimo con 6 (recorrido en profundidad de
+  todos los factores primos salvo el mayor, que se suma con Σ1/q). Eso elimina tres
+  simplificaciones que el revisor señaló aparte (solo Ω ≤ 5; peso genérico para Ω = 4, 5; sin
+  cuadrados para Ω ≥ 4), que en 10¹⁴ valían 11,6 unidades (211 837,3 → 211 848,8).
+- Nuevo `code/model_check.py`: recalcula cada columna sumando W(u) directamente para todos los
+  u < x en 10⁵ y 10⁶; coincide hasta la sexta cifra decimal.
+- Resultado: E(10¹⁴) = 211 848,8 frente a A = 211 588 (A/E = 0,999). Diferencia máxima 1,48 %
+  en la malla {1, 2, 5}·10ᵏ entre 10⁹ y 10¹⁴ (en 2·10¹⁰) y 0,50 % en las potencias de diez.
+  El término con Ω ≥ 3 predice 679,1 frente a 689 observados en 10¹⁴; el cociente observado
+  entre previsto sube de 0,75 (10⁹) a 1,01 (10¹⁴). Salida en `data/model_1e14.txt`; la tabla
+  sale de `code/model_table.py`.
+- **Menores:** descripción del cálculo y comparación con Jain (ahora con sus valores sin
+  truncar, 1789,6 … 29666, que reproducimos al 0,13 %); cita de e₂ (Conjeturas 2 y 3 de BHT,
+  comprobado en el fuente de arXiv:1310.2691); dos citas de la revisión 2 sustituidas por
+  comprobaciones propias.
+- Nuevo `code/check_remark43.c`: la Observación 4.3 caso por caso para los 41 536 primos
+  5 ≤ p ≤ 5·10⁵ (0 fallos, 66 s); g(p) coincide con el fichero de pares en todos. Reproduce
+  además dos cifras de BHT: 429 de 1 229 primos sin soluciones por debajo de 10⁴ y su Tabla 2.
+  `pairstats.py` reproduce la Tabla 2 completa hasta 10⁷ (619/310, 4 808/2 418,
+  39 322/19 704, 332 398/166 270).
+- Nuevo `code/prime_counts.c` (método de Lucy): π((X−1)/2) − 1 coincide con lo que imprime
+  el verificador de 10⁹ a 10¹³; en 10¹⁴ debe dar 1 638 923 764 566. El coste exacto es
+  0,7130 X en 10¹³, así que el texto dice ahora «unos 0,71 X».
+- Detalles: χ² con la cola exacta (21,28 → 21,31, etc.; un p-valor pasa de 0,19 a 0,18);
+  g = 12 lo alcanzan cuatro primos; intervalos de la Observación 4.3; referencia a la
+  Observación 2.3.1; historial del verificador (la versión 1 no imprimía recuentos de primos);
+  la verificación independiente a 10¹² cierra el hueco de 39 términos de Jain; nombres
+  antiguos en `pairstats.py` y en este diario.

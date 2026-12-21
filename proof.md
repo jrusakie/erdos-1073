@@ -2,9 +2,9 @@
 
 Every statement is labelled **[proved]** (complete proof here), **[cited]** (published result,
 reference given), **[heuristic]** (not a proof), **[computed]** (reproducible with `code/`,
-see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the two
-previous drafts are `notes/review_proof_1.md` and `notes/review_proof_2.md`; the working
-diary is `RESEARCH.md`.
+see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the three
+previous drafts are `notes/review_proof_1.md`, `notes/review_proof_2.md` and
+`notes/review_proof_3.md`; the working diary is `RESEARCH.md`.
 
 ## 0. The question, prior work, and what is new
 
@@ -68,7 +68,8 @@ logarithms are natural.
    distribution, with B ~ Bernoulli(1/2) if p ≡ 3 (mod 4) and B = 0 if p ≡ 1 (mod 4). This is
    a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
    values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
-   model's finite-x prediction is within 1.2 % of A(x) for 10^9 ≤ x ≤ 10^14 (§4.2).
+   model's finite-x prediction, computed exactly, is within 1.5 % of A(x) on the grid
+   {1, 2, 5}·10^k for 10^9 ≤ x ≤ 10^14 and within 0.5 % at the powers of ten (§4.2).
 4. **Lean 4 / Mathlib [formal]:** Lemmas 1–3 and Corollary 4, the counting Lemma 5 and
    Lemma 6 (the two inputs of Step 1 of Theorem 1; Lemma 6 in the exact form J³ ≤ 27N²), a
    verified decision
@@ -302,7 +303,7 @@ dominated convergence gives c_e. ∎
    is G(Y) ≪ Y^{5/3}/log Y, from Lemma 6.
 2. *(Barrier.)* With θ = 2/3 the semiprimes pq with x^{3/8} ≤ p < q contribute
    I_2(3/8) = log(5/3) of the constant, and nothing in the argument excludes them. Better
-   single-prime information moves the threshold to x^{1/(2+θ)} (Remark 1). Even g(p) = O(1),
+   single-prime information moves the threshold to x^{1/(2+θ)} (Remark 2.3.1). Even g(p) = O(1),
    however, gives only H_2(Y) ≪ Y²/log Y, hence Y_2 ≤ √x/(log x)^{O(1)}, and leaves the
    ≍ x·loglog x/(log x)² semiprimes pq with √x/(log x)^{O(1)} ≤ p < q; so this method cannot
    go below about x·loglog x/(log x)². A power saving needs information on the simultaneous
@@ -353,24 +354,39 @@ which is negligible asymptotically but noticeable at finite x.
 
 ### 4.2 Finite-x comparison with the data [computed]
 
-`code/model.c` computes the model's prediction E(x) = Σ_{u<x} W(u) by exact prime sums,
-split by Ω(u). This is our independent implementation of [Ja26, §5]; Jain reports F/A
-between 0.964 and 1.001 for 10^8 ≤ x ≤ 10^12. Observed values are from §5.
+`code/model.c` computes the model's prediction E(x) = Σ_{u<x} W(u) exactly, over all
+composite u < x coprime to 6, with W(u) = Σ_{n<P⁻(u)} Π_{p^e ‖ u} P_p(n)·p^{−(e−1)} (the model
+gives p^e | n!+1 conditional probability p^{−(e−1)} given p | n!+1). It enumerates every
+prime factor of u except the largest and sums over the largest prime with Σ_{q≤t} 1/q, which
+is exact for t ≤ 10^8; beyond, it uses Mertens' formula anchored at the exact value at 10^8
+(Mertens' remainder there is about 4·10^{−6}, an effect below one unit on E(x)).
+`code/model_check.py` recomputes every term by direct summation of W(u) over all u < x at
+x = 10^5 and 10^6; they agree to 10^{−6}. This is our independent implementation of
+[Ja26, §5]. For Ω(u) = 2 without truncation conditions, our values (E₂ + E_sq = 1 787.3,
+4 462.5, 11 393.2 and 29 668.1 at x = 10^9, …, 10^12) agree to 0.13 % with Jain's earlier
+evaluation (1 789.6, 4 463.8, 11 393 and 29 666, [Ja26, after Table 1]). His F(x) in
+[Ja26, Table 1] adds truncation conditions (n!+1 ≥ pq), omits Ω(u) ≥ 3 and gives F/A between
+0.964 and 1.001 for 10^8 ≤ x ≤ 10^12. Observed values are from §5; `code/model_table.py`
+prints this table from `data/model_1e14.txt` and the list of §5.
 
-| x | E(x) | A(x) | A/E | E₂(x) (pq) | observed pq | ratio |
-|---|---|---|---|---|---|---|
-| 10^4 | 23.8 | 28 | 1.177 | 20.4 | 23 | 1.126 |
-| 10^6 | 137.6 | 131 | 0.952 | 128.2 | 106 | 0.827 |
-| 10^8 | 753.1 | 719 | 0.955 | 729.8 | 682 | 0.935 |
-| 10^9 | 1 819.1 | 1 837 | 1.010 | 1 783.6 | 1 786 | 1.001 |
-| 10^10 | 4 511.7 | 4 562 | 1.011 | 4 458.5 | 4 483 | 1.005 |
-| 10^11 | 11 468.3 | 11 602 | 1.012 | 11 389.0 | 11 469 | 1.007 |
-| 10^12 | 29 781.2 | 29 985 | 1.007 | 29 663.8 | 29 758 | 1.003 |
-| 10^13 | 78 748.7 | 78 773 | 1.000 | 78 575.1 | 78 370 | 0.997 |
-| 10^14 | 211 422.1 | 211 588 | 1.001 | 211 165.1 | 210 892 | 0.999 |
+| x | E(x) | A(x) | A/E | E₂(x) (pq) | observed pq | ratio | E_{≥3}(x) | observed Ω ≥ 3 |
+|---|---|---|---|---|---|---|---|---|
+| 10^4 | 24.5 | 28 | 1.141 | 20.4 | 23 | 1.126 | 2.2 | 0 |
+| 10^6 | 142.3 | 131 | 0.921 | 128.2 | 106 | 0.827 | 11.2 | 18 |
+| 10^8 | 768.7 | 719 | 0.935 | 729.8 | 682 | 0.935 | 35.5 | 30 |
+| 10^9 | 1 846.2 | 1 837 | 0.995 | 1 783.6 | 1 786 | 1.001 | 58.9 | 44 |
+| 10^10 | 4 558.4 | 4 562 | 1.001 | 4 458.5 | 4 483 | 1.005 | 95.9 | 72 |
+| 10^11 | 11 548.4 | 11 602 | 1.005 | 11 389.0 | 11 469 | 1.007 | 155.2 | 126 |
+| 10^12 | 29 919.6 | 29 985 | 1.002 | 29 663.8 | 29 758 | 1.003 | 251.5 | 220 |
+| 10^13 | 78 990.4 | 78 773 | 0.997 | 78 575.0 | 78 370 | 0.997 | 410.8 | 396 |
+| 10^14 | 211 848.8 | 211 588 | 0.999 | 211 165.1 | 210 892 | 0.999 | 679.1 | 689 |
 
+On the full grid {1, 2, 5}·10^k with 10^9 ≤ x ≤ 10^14 (16 points), |A/E − 1| is at most
+1.48 % (at x = 2·10^10); at the powers of ten it is at most 0.50 % (at 10^9). The terms with
+Ω(u) ≥ 3 are E_{≥3} = E₃ + E₄ + E₅ + E_{≥6}; the observed counts are 0.75 of the prediction
+at 10^9 and 10^10, and the ratio rises steadily to 0.96 at 10^13 and 1.01 at 10^14.
 The asymptotic formula itself is still far off at this height: (16+2√2)√x/(log x)² is about
-181 200 at x = 10^14, 14 % below A(10^14); the exact prime sums capture the secondary terms.
+181 200 at x = 10^14, 14 % below A(10^14); the finite sums capture the secondary terms.
 At x = 10^14 the 211 588 members are 210 892 products pq of two distinct primes, 7 squares
 (5², 11², 13², 47², 71², 563², 613², all below 10^6), 648 with Ω = 3 and 41 with Ω ≥ 4. No
 u < 10^14 has two witnesses.
@@ -385,18 +401,23 @@ Beeren, Harvey and Trudgian [BHT13] count the nontrivial solutions 2 ≤ r ≤ p
 (p−1)(p−2)⋯(p−r) ≡ −1 (mod p). Since (p−1)⋯(p−r) ≡ −1/(p−1−r)!, these are the
 n = p−1−r ∈ [2, p−3] with n! ≡ +1 (mod p); let N⁺(p) be their number.
 
-**Remark 4.3 (the two counts) [proved].** Let p ≥ 5 be prime. By Lemma 3, n ↦ p−1−n maps the
-even witnesses n ∈ [2, p−3] of p bijectively onto the even n ∈ [2, p−3] with n! ≡ +1
-(n and p−1−n have the same parity, and j! ≡ (−1)^j = +1 for even j). The odd indices form
-pairs {n, p−1−n} for both congruences (both solutions or neither), and the pair {1, p−2} never
-counts. If p ≡ 3 (mod 4), the middle index m = (p−1)/2 satisfies m! ≡ ±1, so it is a solution
-of exactly one of the two congruences; if p ≡ 1 (mod 4), of neither. Hence, deterministically,
+**Remark 4.3 (the two counts) [proved].** Let p ≥ 5 be prime and m = (p−1)/2. Outside
+[2, p−3] the only witness is n = p−1 (Wilson): 0! = 1! = 1 and (p−2)! ≡ 1, so the indices 0,
+1 and p−2 are trivial solutions of n! ≡ +1, which N⁺ excludes, and hold no witness. All counts
+below are over [2, p−3]. The map n ↦ p−1−n preserves [2, p−3] and parity (p−1 is even), and
+its only fixed point is m. By Lemma 3 it maps the even witnesses n ≠ m bijectively onto the
+even n ≠ m with n! ≡ +1 (j! ≡ (−1)^j = +1 for even j). The odd indices n ≠ m form pairs
+{n, p−1−n} for both congruences (both solutions or neither). If p ≡ 3 (mod 4), m satisfies
+m! ≡ ±1, so it is a solution of exactly one of the two congruences; if p ≡ 1 (mod 4), of
+neither. Hence, deterministically,
 
   g(p) = 1 + E(p) + 2·O⁻(p) + B⁻(p),   N⁺(p) = E(p) + 2·O⁺(p) + B⁺(p),
 
-where E(p) is the common number of even solutions, O^∓(p) are the numbers of odd pairs of
-solutions of n! ≡ ∓1, and B⁻(p) + B⁺(p) = [p ≡ 3 (mod 4)]. (Verified for all p < 2·10^5 in
-review 2.)
+where E(p) is the common number of even solutions n ≠ m, O^∓(p) are the numbers of odd pairs
+of solutions of n! ≡ ∓1, and B⁻(p) + B⁺(p) = [p ≡ 3 (mod 4)]. (Checked numerically, every case
+of this proof and both identities, for all 41 536 primes 5 ≤ p ≤ 5·10^5 by
+`code/check_remark43.c`, which computes n! mod p directly; its values of g(p) agree with the
+pair list of §5.)
 
 **The model.** Following [BHT13], treat each odd pair as containing two solutions with
 probability 1/p, each even pair {n, p−1−n} as containing one witness with probability 2/p
@@ -409,7 +430,8 @@ pairs of each parity, so
 with independent summands. By Remark 4.3, g(p) − 1 and N⁺(p) have the same law under the
 model; mixed over the two classes it is [BHT13, Conjecture 3]. In particular
 e_1 = (3/4)e^{−3/4} = 0.354275… and e_2 = (5/8)e^{−3/4} = 0.295229… are BHT's predicted
-proportions of primes with N⁺(p) = 0 and 1 ([BHT13, Conjecture 2]). The means are 2 and 5/2
+proportions of primes with N⁺(p) = 0 and 1 ([BHT13, Conjectures 2 and 3]; their Table 1 has
+0.3542711 and 0.2952796 observed for p < 10^8). The means are 2 and 5/2
 in the two classes, i.e. G(Y) ~ (9/4) π(Y). So the model predicts a positive answer to
 Problem D with explicit e_k; on Problem C it predicts limsup g(p) = ∞ (Poisson tails) but
 **not** g(p) → ∞ for almost all p: g(p) stays bounded in distribution, and about 35 % of
@@ -430,11 +452,14 @@ q | n!+1, so the run at X = 10^14 gives g(p) exactly for all 664 579 primes p < 
 | ≥ 8 | 0.00131 | 0.00132 | 0.00299 | 0.00301 |
 | primes 5 ≤ p < 10^7 | 332 180 | | 332 397 | |
 | mean g(p) | 2.0018 | 2 | 2.4957 | 2.5 |
-| max g(p) | 14 (p = 2 374 649) | | 12 (p = 1 089 427) | |
+| max g(p) | 14 (p = 2 374 649) | | 12 (four primes, the first p = 1 089 427) | |
 
 For p ≡ 3 (mod 4) the middle index is a witness for 166 128 of the 332 397 primes
 (0.49979; model 1/2; [BHT13, Table 2] report 0.5000345 for the complementary event over
-p < 10^10).
+p < 10^10). The data reproduce [BHT13, Table 2] exactly up to 10^7: the primes p ≡ 3 (mod 4)
+below 10^4, 10^5, 10^6 and 10^7 (p = 3 included), and those among them with
+((p−1)/2)! ≡ +1, number 619/310, 4 808/2 418, 39 322/19 704 and 332 398/166 270. Also,
+429 of the 1 229 primes below 10^4 have N⁺(p) = 0, as stated in [BHT13].
 
 Goodness of fit: χ² over the bins g = 1, …, 7 and g ≥ 8 (7 degrees of freedom, no fitted
 parameter).
@@ -442,13 +467,13 @@ parameter).
 | range of p | p ≡ 1 (4): χ² (p-value) | p ≡ 3 (4): χ² (p-value) |
 |---|---|---|
 | 5 ≤ p ≤ 10^5 | 4.19 (0.76) | 0.95 (0.996) |
-| 10^5 < p ≤ 10^6 | 7.24 (0.40) | 5.64 (0.58) |
-| 10^6 < p ≤ 3.16·10^6 | 21.28 (0.003) | 5.23 (0.63) |
-| 3.16·10^6 < p < 10^7 | 7.66 (0.36) | 9.03 (0.25) |
-| all 5 ≤ p < 10^7 | 10.07 (0.19) | 6.00 (0.54) |
+| 10^5 < p ≤ 10^6 | 7.24 (0.40) | 5.63 (0.58) |
+| 10^6 < p ≤ 3.16·10^6 | 21.31 (0.003) | 5.22 (0.63) |
+| 3.16·10^6 < p < 10^7 | 7.64 (0.37) | 9.07 (0.25) |
+| all 5 ≤ p < 10^7 | 10.08 (0.18) | 6.01 (0.54) |
 
 The class p ≡ 1 (mod 4) shows a deviation of 2–3σ in the range (10^6, 3.16·10^6] (largest
-bins: z = −2.1 at g = 5, +2.7 at g = 6), found independently in review 2 with its own code.
+bins: z = −2.1 at g = 5, +2.7 at g = 6), reproduced by an independent implementation.
 It does not persist in (3.16·10^6, 10^7), where the sample is three times larger; we read it
 as a fluctuation, but its origin is not established. [BHT13, Table 1] report a close fit of
 the companion count N⁺(p) for all primes below 10^8.
@@ -466,7 +491,8 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   with q prime, q | n!+1, n < min(q, X/q), together with the q-adic valuation of n!+1 when
   q² < X, and then rebuild all u from pairs sharing the same n (stage 2). The same reduction
   is [Ja26, Lemma 4.1]. The number of pairs (n, q) to test is
-  Σ_q min(q−1, (X−1)/q) = (log 2 + o(1)) X, about 0.70 X at X = 10^13, as in [Ja26, §4].
+  Σ_q min(q−1, (X−1)/q) = (log 2 + o(1)) X, about 0.71 X at X = 10^13 (exactly
+  7 129 867 533 280, by `code/prime_counts.c`), as in [Ja26, §4].
   `sweep.c` saves part of this with a sound shortcut: q | n!+1 forces n!+1 ≥ q, so for each q
   the loop starts at n₀(q) = min{n ≥ 1 : n!+1 ≥ q}, and primes q with n₀(q) > (X−1)/q are
   never needed (at X = 10^13 the primes stop at (X−1)/15). It performed 5.938·10^12 modular
@@ -494,10 +520,14 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
      line by line with that of `sweep.c`. It tests every prime q ≤ (X−1)/2 and every n from 1
      (no shortcut n₀(q)), with integer Montgomery arithmetic only (no floating point), and its
      own segmented sieve, which checks that its blocks cover every odd number exactly once and
-     reports the number of primes processed, π((X−1)/2) − 1. (Its version 1 was rewritten for
-     speed; an intermediate version had an off-by-one error at block boundaries that processed
-     some primes twice, and was caught because its pair list differed from `sweep.c` at 10^12.
-     The final version agrees with version 1 in prime counts and pairs up to 10^12.)
+     reports the number of primes processed. That number must be π((X−1)/2) − 1, which
+     `code/prime_counts.c` computes independently by Lucy_Hedgehog's method: 26 355 866,
+     234 954 222, 2 119 654 577, 19 308 136 141, 177 291 661 648 and 1 638 923 764 566 for
+     X = 10^9, …, 10^14; the counts reported up to 10^13 are exactly these. (Its version 1, a slow
+     reference version, was rewritten for speed; an intermediate version had an off-by-one
+     error at block boundaries that processed some primes twice, and was caught because its
+     pair list differed from `sweep.c` at 10^12. Version 1 and the final version both give
+     pair lists identical to `sweep.c` at 10^12; version 1 did not report prime counts.)
   2. `code/brute.c` decides membership from the definition, for every composite u < X, using
      only Lemma 1 (and n!+1 ≥ u).
   3. `code/check_table.c` re-verifies every u of the final table with exact 128-bit integer
@@ -507,7 +537,10 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   4. External: the values certified by erdosproblemaday.com (x ≤ 2·10^8), the two OEIS
      b-files (4 562 terms below 10^10; 10 000 terms up to 7.0·10^10) and [Ja26] (all
      u < 10^12 and their witnesses) are reproduced exactly; A(10^13) agrees with the pending
-     OEIS edit.
+     OEIS edit. In [Ja26] the second program covered (10^10, 10^12] only for prime factors
+     below 3.55·10^8, so 39 terms of that range, and its completeness, rest on one program
+     [Ja26, §4]. Here two independent implementations of stage 1 agree exactly at 10^12 (and
+     beyond), which closes that gap.
 
   | X | pairs (n, q) | A(X) | independent stage 1 | brute force | every u certified |
   |---|---|---|---|---|---|
@@ -518,8 +551,9 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   | 10^13 | 732 657 | 78 773 | identical | — | all 78 773 |
   | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | all 211 588 |
 
-  ("Identical": the two pair lists, data lines only, have the same SHA-256 and the prime
-  counts agree; every run, including the superseded ones, is in `data/verification.log`.
+  ("Identical": the two pair lists, data lines only, have the same SHA-256, and the verifier's
+  prime count is π((X−1)/2) − 1; every run, including the superseded ones, is in
+  `data/verification.log`.
   The brute force also agrees at X = 10^6, 10^8 and 2·10^8.)
 * **Results.** `data/list_X.txt` contains, for X = 10^12, 10^13 and 10^14, the complete list
   of u < X (u, its witnesses, its factorization); `data/counts_X.txt` gives A(x) on the grid

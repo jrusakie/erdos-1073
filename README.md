@@ -24,7 +24,9 @@ labelled proved, cited, heuristic, computed or formal.
    implementation, and every listed u is re-certified with exact arithmetic.
 3. **Heuristics (§4).** The Beeren–Harvey–Trudgian model, transferred to
    g(p) = #{1 ≤ n < p : p | n!+1}, is tested against the exact g(p) for all 664 579 primes
-   below 10^7. Jain's model for A(x) is within 1.2 % of the data for 10^9 ≤ x ≤ 10^14.
+   below 10^7; the data also reproduce their published Table 2 exactly up to 10^7. Jain's
+   model for A(x), computed exactly at finite x, is within 1.5 % of the data on the grid
+   {1, 2, 5}·10^k for 10^9 ≤ x ≤ 10^14, and within 0.5 % at the powers of ten.
 4. **Lean 4 (formal, §6).** The elementary lemmas (Lemmas 1–3, Corollary 4), the new
    counting lemma (Lemma 5) and Stewart's bound (Lemma 6, in the exact form J³ ≤ 27N²),
    which are the inputs of Theorem 1 specific to factorials; a verified decision procedure,
@@ -34,7 +36,7 @@ labelled proved, cited, heuristic, computed or formal.
 
 ## How to check
 
-- [`COMPROBACIONES.md`](COMPROBACIONES.md) (in Spanish): eight checks that need no
+- [`COMPROBACIONES.md`](COMPROBACIONES.md) (in Spanish): ten checks that need no
   mathematics, each a command with its expected output.
 - [`code/README.md`](code/README.md): build instructions and the role of every program.
 - `./code/check_lean.sh` builds the Lean project and prints the axioms used.
@@ -46,7 +48,7 @@ labelled proved, cited, heuristic, computed or formal.
 |---|---|
 | `proof.md` | The mathematics: statements, proofs, heuristics, computational method, results. |
 | `code/` | C and Python programs (standard library only). |
-| `data/` | Lists and counts up to 10^12, 10^13 and 10^14; hashes; verification log. |
+| `data/` | Lists and counts up to 10^12, 10^13 and 10^14; the model's prediction up to 10^14; hashes; verification log. |
 | `lean/` | Lean 4 / Mathlib project. |
 | `notes/` | Literature survey (Spanish) and the referee reports on the drafts. |
 | `RESEARCH.md` | Working diary (Spanish). |
