@@ -109,7 +109,16 @@ python3 code/model_check.py
 
 La última línea debe ser `MODEL CHECK OK`. El programa del modelo (§4.2 de `proof.md`)
 calcula su predicción agrupando muchos números en cada suma; este script la repite número a
-número, de la forma más directa posible, y compara las seis columnas.
+número, de la forma más directa posible, y compara todas las columnas en 10⁵ y 10⁶.
+
+Versión más larga (medio minuto), que llega hasta 2·10⁹ con un segundo programa en C:
+
+```sh
+clang -O3 -o code/bin/model_naive code/model_naive.c -lm
+python3 code/model_check.py --deep
+```
+
+También debe terminar en `MODEL CHECK OK`.
 
 ## 10. Una identidad de la §4.3, primo a primo (opcional, alrededor de un minuto)
 

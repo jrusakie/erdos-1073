@@ -140,8 +140,8 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
 - El índice central es testigo en el 49,979 % de los p ≡ 3 (mod 4).
 - La predicción del modelo de Jain queda a menos del 1,2 % de A(x) entre 10⁹ y 10¹⁴; en
   10¹⁴ da 211 422, frente a 211 588 reales. **Superado:** esas cifras venían de una versión
-  de `model.c` con un error; con el cálculo exacto la diferencia máxima es 1,48 % (véase
-  «Tercera revisión»).
+  de `model.c` con un error; véanse «Tercera revisión» y «Cuarta revisión» (cifras vigentes:
+  1,72 % desde 10⁹, 0,45 % desde 10¹²).
 
 ### Lema 6 (cota de Stewart) en Lean
 - Nuevo `lean/Erdos1073/Stewart.lean`: para todo primo p, todo residuo c y todo intervalo
@@ -191,7 +191,8 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   cuadrados para Ω ≥ 4), que en 10¹⁴ valían 11,6 unidades (211 837,3 → 211 848,8).
 - Nuevo `code/model_check.py`: recalcula cada columna sumando W(u) directamente para todos los
   u < x en 10⁵ y 10⁶; coincide hasta la sexta cifra decimal.
-- Resultado: E(10¹⁴) = 211 848,8 frente a A = 211 588 (A/E = 0,999). Diferencia máxima 1,48 %
+- Resultado (superado en la cuarta revisión, que añade la condición n!+1 ≥ u):
+  E(10¹⁴) = 211 848,8 frente a A = 211 588 (A/E = 0,999). Diferencia máxima 1,48 %
   en la malla {1, 2, 5}·10ᵏ entre 10⁹ y 10¹⁴ (en 2·10¹⁰) y 0,50 % en las potencias de diez.
   El término con Ω ≥ 3 predice 679,1 frente a 689 observados en 10¹⁴; el cociente observado
   entre previsto sube de 0,75 (10⁹) a 1,01 (10¹⁴). Salida en `data/model_1e14.txt`; la tabla
@@ -213,3 +214,33 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   Observación 2.3.1; historial del verificador (la versión 1 no imprimía recuentos de primos);
   la verificación independiente a 10¹² cierra el hueco de 39 términos de Jain; nombres
   antiguos en `pairstats.py` y en este diario.
+
+### Cuarta revisión adversarial (`notes/review_proof_4.md`)
+- Veredicto: 0 errores fatales, 1 grave, 1 menor y 10 detalles. Todo lo de la revisión 3 estaba
+  corregido. Ninguno afecta al Teorema 1, a los valores exactos, a las listas ni a Lean.
+- **Grave: el modelo contaba índices imposibles.** Un testigo de u cumple n!+1 ≥ u, y la
+  versión anterior de `model.c` sumaba también los n con n!+1 < u (en este rango, n ≤ 16).
+  Ahora `model.c` impone esa condición (columnas E…) y conserva la versión sin ella (columnas
+  U…). El exceso T(x) vale 40,3 en 10⁹ (2,2 %) y 89,8 en 10¹⁴ (0,04 %). Con el modelo
+  truncado: diferencia máxima con A de 1,72 % en la malla desde 10⁹ (en 10⁹), 0,98 % desde
+  10¹¹ y 0,45 % desde 10¹²; en las potencias de diez 1,72, 1,17, 0,98, 0,45, 0,18 y 0,08 %.
+  El término con Ω ≥ 3 queda entre 0,93 y 1,10 veces lo observado, sin tendencia (antes
+  sobraba un tercio en 10⁹–10¹⁰). Sustituye las cifras de la sección anterior.
+- Las sumas Σ1/q por encima de 10⁸ ya no usan Mertens: salen de tablas de Lucy en coma
+  flotante (como `prime_counts.c`, con peso 1/q), comprobadas al arrancar contra la criba
+  (desviación 9·10⁻¹⁵). La aproximación anterior solo movía el total sin truncar 0,02 en 10¹³
+  y 0,15 en 10¹⁴, por debajo de las cotas del revisor (0,09 y 0,71).
+- Nuevo `code/model_naive.c`: suma W(u) número a número, con criba segmentada, hasta 4·10⁹.
+  `model_check.py --deep` lo compara con `model.c` en los 23 puntos de la malla hasta 2·10⁹,
+  con T0 = 10⁸ y con T0 = 10⁵ (que obliga a usar las tablas de Lucy): coinciden las 14
+  columnas en las seis cifras decimales impresas. `model.c` tarda ahora 1 min 46 s hasta 10¹⁴.
+- **Menor: nuestro modelo es una variante del de Jain.** Sus convenciones de segundo orden
+  son otras (1/((p−1)(q−1)) en vez de 1/(pq); R(p,q) cuenta todos los n < p; sin corrección
+  para q ≡ 1 mod 4; sin Ω ≥ 3). La comparación del 0,13 % no era homogénea y se ha quitado. La
+  homogénea, con truncamiento en los dos lados: nuestro E₂ + E_sq queda un 0,32, 0,14, 0,06 y
+  0,02 % por debajo de su F(x) en 10⁹–10¹². §4.1 enumera las cinco diferencias; README,
+  `body.md` y la cabecera de `model.c` dicen «nuestra versión del modelo».
+- Detalles corregidos: B^∓ definido en la Observación 4.3; versión formal del Lema 6 (para p
+  impar; `g_cube_le` lo da para g); §6 «de los teoremas principales»; Bonferroni (0,0033 × 8 =
+  0,027) en §4.3 y en `body.md`; 14 hilos (no 13) en la ejecución principal de 10¹⁴;
+  `prime_counts` tarda unos 11 s.

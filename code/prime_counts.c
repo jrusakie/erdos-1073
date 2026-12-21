@@ -10,7 +10,7 @@
  * With M = X-1 and s = isqrt(M): min(q-1, floor(M/q)) = q-1 for q <= s and floor(M/q) for
  * q > s, and sum_{q > s} floor(M/q) = sum_{k=1}^{floor(M/(s+1))} (pi(floor(M/k)) - pi(s)).
  *
- * Usage: prime_counts [XMAX]     (default 1e14; one thread, about two minutes for 1e14)
+ * Usage: prime_counts [XMAX]     (default 1e14; one thread, about 11 s for 1e14)
  * Build: clang -O2 -o code/bin/prime_counts code/prime_counts.c -lm
  */
 #include <math.h>

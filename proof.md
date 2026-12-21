@@ -2,9 +2,9 @@
 
 Every statement is labelled **[proved]** (complete proof here), **[cited]** (published result,
 reference given), **[heuristic]** (not a proof), **[computed]** (reproducible with `code/`,
-see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the three
-previous drafts are `notes/review_proof_1.md`, `notes/review_proof_2.md` and
-`notes/review_proof_3.md`; the working diary is `RESEARCH.md`.
+see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the four
+previous drafts are `notes/review_proof_1.md` to `notes/review_proof_4.md`; the working diary
+is `RESEARCH.md`.
 
 ## 0. The question, prior work, and what is new
 
@@ -67,9 +67,9 @@ logarithms are natural.
    the model of [BHT13] transfers to g(p): g(p) = 1 + B + 2·Pois(1/4) + Pois(1/2) in
    distribution, with B ~ Bernoulli(1/2) if p ≡ 3 (mod 4) and B = 0 if p ≡ 1 (mod 4). This is
    a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
-   values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
-   model's finite-x prediction, computed exactly, is within 1.5 % of A(x) on the grid
-   {1, 2, 5}·10^k for 10^9 ≤ x ≤ 10^14 and within 0.5 % at the powers of ten (§4.2).
+   values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: our
+   finite-x version of his model, evaluated by exact enumeration, is within 1.72 % of A(x) on
+   the grid {1, 2, 5}·10^k for 10^9 ≤ x ≤ 10^14, and within 0.45 % from 10^12 on (§4.2).
 4. **Lean 4 / Mathlib [formal]:** Lemmas 1–3 and Corollary 4, the counting Lemma 5 and
    Lemma 6 (the two inputs of Step 1 of Theorem 1; Lemma 6 in the exact form J³ ≤ 27N²), a
    verified decision
@@ -169,7 +169,8 @@ Computationally max_{p < 10^7} g(p) = 14 (§4.3).
 *Formal version* [formal]. `lean/Erdos1073/Stewart.lean` proves, for every prime p, every
 c ∈ Z/pZ and every interval [a, a+N) with a + N ≤ p, that the number J of its elements n with
 n! ≡ c satisfies J³ ≤ 27N² (`card_factorial_eq_cube_le`), which is the inequality of Lemma 6;
-the case c = −1, a = 0, N = p is g(p)³ ≤ 27p² (`card_witnesses_cube_le`). The Lean proof uses
+the case c = −1, a = 0, N = p (`card_witnesses_cube_le`, which counts n ∈ [0, p)) gives
+g(p)³ ≤ 27p² for odd p, and `g_cube_le` (`Lemma5.lean`) states it for g itself. The Lean proof uses
 a slight variant of the counting above: for h ≥ 1 at most h solutions s have s + h also a
 solution (`card_shift_le`, the same root count); a solution with another solution in
 (s, s+H] is one of these for some h ≤ H; the remaining solutions are more than H apart, so
@@ -334,11 +335,16 @@ of §5 at X = 10^14) follow this prediction:
 
 ## 4. Heuristics
 
-### 4.1 The model [heuristic; Jain's Conjecture 5.2]
+### 4.1 The model [heuristic; our version of the model of [Ja26, §5]]
 
 For a prime p and 1 ≤ n ≤ p−1 the model sets P_p(n) = P(p | n!+1) as follows: 1 for
 n = p−1; 1/2·[p ≡ 3 (mod 4)] for n = (p−1)/2; 1/p otherwise. It treats different primes as
-independent. For p < q the expected number of witnesses of pq is
+independent, and gives p^e | n!+1 conditional probability p^{−(e−1)} given p | n!+1. A witness
+of u satisfies n < P⁻(u) (Lemma 1) and n!+1 ≥ u, so the expected number of witnesses of u is
+
+  W(u) = Σ_{n < P⁻(u), n!+1 ≥ u} Π_{p^e ‖ u} P_p(n)·p^{−(e−1)}.
+
+For u = pq with p < q, and without the condition n!+1 ≥ u,
 
   W(p,q) = Σ_{n<p} P_p(n) P_q(n) = a(p)/q + [q ≤ 2p−3]·(1/p)·([q≡3 (4)]/2 − 1/q) − [q = 2p−1]/q,
 
@@ -349,42 +355,77 @@ n = (q−1)/2 < p) contribute in the ratio 8 : 8 : 2 : (2√2−2) asymptoticall
   A(x) ~ (16 + 2√2) √x/(log x)²   (16 + 2√2 = 18.828…).
 
 We re-derived the families and the constant independently; the first draft's constant 16
-missed the two half-factorial families. Integers with Ω(u) ≥ 3 contribute x^{1/3+o(1)},
-which is negligible asymptotically but noticeable at finite x.
+missed the two half-factorial families. The condition n!+1 ≥ u only affects the indices
+with n! < x, of which there are O(log x/loglog x), and changes the total by
+O((log x)²/loglog x). Integers with Ω(u) ≥ 3 contribute x^{1/3+o(1)}. Both effects are
+negligible asymptotically but noticeable at finite x (§4.2).
+
+**Relation to [Ja26].** The leading-order model (the four families and the constant) is
+Jain's. His finite-x sum F(x) ([Ja26, §5], the formula before his Table 1; our reading, since
+the text layer of the PDF garbles its layout) differs from our E(x) = Σ_{u<x} W(u) in five
+conventions:
+1. he uses 1/((p−1)(q−1)) for a generic n, 1/(q−1) for the Wilson family, and 1/(2(q−1)) and
+   1/(2(p−1)) for the two half-factorial families, where we use 1/(pq), 1/q, 1/(2q) and 1/(2p);
+2. his generic count R(p,q) includes n = p−1 and n = (p−1)/2, on top of the family terms; we
+   count every index once;
+3. he makes no correction for q ≡ 1 (mod 4), where n = (q−1)/2 is never a witness
+   (((q−1)/2)!² ≡ −1 (mod q)); we set P_q((q−1)/2) = 0 there;
+4. he omits Ω(u) ≥ 3, which we include with the rule p^{−(e−1)};
+5. both sums impose n!+1 ≥ u (he does it through R(p,q) and indicator functions).
 
 ### 4.2 Finite-x comparison with the data [computed]
 
-`code/model.c` computes the model's prediction E(x) = Σ_{u<x} W(u) exactly, over all
-composite u < x coprime to 6, with W(u) = Σ_{n<P⁻(u)} Π_{p^e ‖ u} P_p(n)·p^{−(e−1)} (the model
-gives p^e | n!+1 conditional probability p^{−(e−1)} given p | n!+1). It enumerates every
-prime factor of u except the largest and sums over the largest prime with Σ_{q≤t} 1/q, which
-is exact for t ≤ 10^8; beyond, it uses Mertens' formula anchored at the exact value at 10^8
-(Mertens' remainder there is about 4·10^{−6}, an effect below one unit on E(x)).
-`code/model_check.py` recomputes every term by direct summation of W(u) over all u < x at
-x = 10^5 and 10^6; they agree to 10^{−6}. This is our independent implementation of
-[Ja26, §5]. For Ω(u) = 2 without truncation conditions, our values (E₂ + E_sq = 1 787.3,
-4 462.5, 11 393.2 and 29 668.1 at x = 10^9, …, 10^12) agree to 0.13 % with Jain's earlier
-evaluation (1 789.6, 4 463.8, 11 393 and 29 666, [Ja26, after Table 1]). His F(x) in
-[Ja26, Table 1] adds truncation conditions (n!+1 ≥ pq), omits Ω(u) ≥ 3 and gives F/A between
-0.964 and 1.001 for 10^8 ≤ x ≤ 10^12. Observed values are from §5; `code/model_table.py`
-prints this table from `data/model_1e14.txt` and the list of §5.
+`code/model.c` computes the model's prediction E(x) = Σ_{u<x} W(u), over all composite
+u < x coprime to 6, by exact enumeration: it enumerates every prime factor of u except the
+largest and sums over the largest prime q with the prime sums Σ_{q≤t} 1/q. These come from a
+sieve for t ≤ 10^8 and, beyond, from tables of Σ_{q≤⌊N/k⌋} 1/q (N = x−1 or N = n!+1) built
+by the Lucy_Hedgehog recursion, the method of `code/prime_counts.c` with weight 1/q. So E(x)
+is exact up to floating-point rounding. `code/model_check.py` compares every term with a
+direct summation of W(u) over all u < x at x = 10^5 and 10^6. With the option `--deep` it
+also compares them with `code/model_naive.c`, the same direct summation in C, at every grid
+point up to 2·10^9, with the sieve limit 10^8 and with the limit lowered to 10^5, so that the
+Lucy tables are used. All agree to the printed six decimals. Observed values are from §5;
+`code/model_table.py` prints the tables of this section from `data/model_1e14.txt` and the
+list of §5.
 
-| x | E(x) | A(x) | A/E | E₂(x) (pq) | observed pq | ratio | E_{≥3}(x) | observed Ω ≥ 3 |
-|---|---|---|---|---|---|---|---|---|
-| 10^4 | 24.5 | 28 | 1.141 | 20.4 | 23 | 1.126 | 2.2 | 0 |
-| 10^6 | 142.3 | 131 | 0.921 | 128.2 | 106 | 0.827 | 11.2 | 18 |
-| 10^8 | 768.7 | 719 | 0.935 | 729.8 | 682 | 0.935 | 35.5 | 30 |
-| 10^9 | 1 846.2 | 1 837 | 0.995 | 1 783.6 | 1 786 | 1.001 | 58.9 | 44 |
-| 10^10 | 4 558.4 | 4 562 | 1.001 | 4 458.5 | 4 483 | 1.005 | 95.9 | 72 |
-| 10^11 | 11 548.4 | 11 602 | 1.005 | 11 389.0 | 11 469 | 1.007 | 155.2 | 126 |
-| 10^12 | 29 919.6 | 29 985 | 1.002 | 29 663.8 | 29 758 | 1.003 | 251.5 | 220 |
-| 10^13 | 78 990.4 | 78 773 | 0.997 | 78 575.0 | 78 370 | 0.997 | 410.8 | 396 |
-| 10^14 | 211 848.8 | 211 588 | 0.999 | 211 165.1 | 210 892 | 0.999 | 679.1 | 689 |
+| x | E(x) | A(x) | A/E | E₂(x) (pq) | observed pq | ratio | E_{≥3}(x) | observed Ω ≥ 3 | ratio |
+|---|---|---|---|---|---|---|---|---|---|
+| 10^4 | 16.7 | 28 | 1.680 | 14.7 | 23 | 1.561 | 0.4 | 0 | 0 |
+| 10^6 | 124.0 | 131 | 1.056 | 116.7 | 106 | 0.908 | 4.9 | 18 | 3.69 |
+| 10^8 | 736.6 | 719 | 0.976 | 711.9 | 682 | 0.958 | 21.6 | 30 | 1.39 |
+| 10^9 | 1 805.9 | 1 837 | 1.017 | 1 762.5 | 1 786 | 1.013 | 40.1 | 44 | 1.10 |
+| 10^10 | 4 509.1 | 4 562 | 1.012 | 4 434.0 | 4 483 | 1.011 | 71.6 | 72 | 1.01 |
+| 10^11 | 11 489.8 | 11 602 | 1.010 | 11 361.2 | 11 469 | 1.009 | 124.8 | 126 | 1.01 |
+| 10^12 | 29 851.2 | 29 985 | 1.004 | 29 632.6 | 29 758 | 1.004 | 214.6 | 220 | 1.03 |
+| 10^13 | 78 911.6 | 78 773 | 0.998 | 78 540.6 | 78 370 | 0.998 | 366.9 | 396 | 1.08 |
+| 10^14 | 211 758.9 | 211 588 | 0.999 | 211 127.1 | 210 892 | 0.999 | 627.5 | 689 | 1.10 |
 
 On the full grid {1, 2, 5}·10^k with 10^9 ≤ x ≤ 10^14 (16 points), |A/E − 1| is at most
-1.48 % (at x = 2·10^10); at the powers of ten it is at most 0.50 % (at 10^9). The terms with
-Ω(u) ≥ 3 are E_{≥3} = E₃ + E₄ + E₅ + E_{≥6}; the observed counts are 0.75 of the prediction
-at 10^9 and 10^10, and the ratio rises steadily to 0.96 at 10^13 and 1.01 at 10^14.
+1.72 % (at x = 10^9), at most 0.98 % from 10^11 on and at most 0.45 % from 10^12 on; at the
+powers of ten from 10^9 it is 1.72, 1.17, 0.98, 0.45, 0.18 and 0.08 %. The observed products
+pq are 0.994–1.013 times E₂ on this grid. The members with Ω(u) ≥ 3 are 0.93–1.10 times
+E_{≥3} = E₃ + E₄ + E₅ + E_{≥6}, with no trend; these counts are small (44 to 689).
+
+*The condition n!+1 ≥ u.* Without it the sum (E⁰ below; the version of our previous draft)
+is larger by T(x) = E⁰(x) − E(x):
+
+| x | 10^9 | 10^10 | 10^11 | 10^12 | 10^13 | 10^14 |
+|---|---|---|---|---|---|---|
+| T(x) | 40.3 | 49.2 | 58.6 | 68.4 | 78.7 | 89.8 |
+| T/E⁰ | 2.18 % | 1.08 % | 0.51 % | 0.23 % | 0.10 % | 0.04 % |
+| part of T with Ω(u) ≥ 3 | 18.8 | 24.4 | 30.4 | 36.9 | 43.9 | 51.6 |
+
+E⁰ is within 1.48 % of A on the same grid, slightly closer than E at 10^9 and 10^10. But it
+counts indices that cannot be witnesses, and its Ω ≥ 3 part is a third too large there: the
+observed counts are 0.75 of it at 10^9 and 10^10 (and 0.71–1.01 times it on the grid).
+
+*Comparison with [Ja26].* With n!+1 ≥ u on both sides, our Ω = 2 part E₂ + E_sq is
+1 765.8, 4 437.6, 11 365.0 and 29 636.6 at x = 10^9, …, 10^12. Jain's F(x) is 1 771.4,
+4 443.8, 11 371.8 and 29 643.9 [Ja26, Table 1], higher by 0.32, 0.14, 0.06 and 0.02 %. A nearly
+constant offset of 5.6–7.3 units is what conventions 1–3 of §4.1 produce, since each changes
+the weight of a pair by O(1/(pq)). [Ja26] also reports an earlier evaluation without the
+truncation conditions; it is not specified enough to compare.
+
 The asymptotic formula itself is still far off at this height: (16+2√2)√x/(log x)² is about
 181 200 at x = 10^14, 14 % below A(10^14); the finite sums capture the secondary terms.
 At x = 10^14 the 211 588 members are 210 892 products pq of two distinct primes, 7 squares
@@ -414,7 +455,8 @@ neither. Hence, deterministically,
   g(p) = 1 + E(p) + 2·O⁻(p) + B⁻(p),   N⁺(p) = E(p) + 2·O⁺(p) + B⁺(p),
 
 where E(p) is the common number of even solutions n ≠ m, O^∓(p) are the numbers of odd pairs
-of solutions of n! ≡ ∓1, and B⁻(p) + B⁺(p) = [p ≡ 3 (mod 4)]. (Checked numerically, every case
+of solutions of n! ≡ ∓1, B^∓(p) = [m! ≡ ∓1 (mod p)], and B⁻(p) + B⁺(p) = [p ≡ 3 (mod 4)].
+(Checked numerically, every case
 of this proof and both identities, for all 41 536 primes 5 ≤ p ≤ 5·10^5 by
 `code/check_remark43.c`, which computes n! mod p directly; its values of g(p) agree with the
 pair list of §5.)
@@ -474,8 +516,10 @@ parameter).
 
 The class p ≡ 1 (mod 4) shows a deviation of 2–3σ in the range (10^6, 3.16·10^6] (largest
 bins: z = −2.1 at g = 5, +2.7 at g = 6), reproduced by an independent implementation.
-It does not persist in (3.16·10^6, 10^7), where the sample is three times larger; we read it
-as a fluctuation, but its origin is not established. [BHT13, Table 1] report a close fit of
+It does not persist in (3.16·10^6, 10^7), where the sample is three times larger, and 0.003
+is the smallest of eight p-values from disjoint subsamples (four ranges, two classes), 0.027
+after Bonferroni's correction; we read it as a fluctuation, but its origin is not
+established. [BHT13, Table 1] report a close fit of
 the companion count N⁺(p) for all primes below 10^8.
 
 (`code/pairstats.py` also checks on the data the structural facts of Lemma 3: Wilson's
@@ -554,7 +598,9 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   ("Identical": the two pair lists, data lines only, have the same SHA-256, and the verifier's
   prime count is π((X−1)/2) − 1; every run, including the superseded ones, is in
   `data/verification.log`.
-  The brute force also agrees at X = 10^6, 10^8 and 2·10^8.)
+  The brute force also agrees at X = 10^6, 10^8 and 2·10^8. [Ja26] reports 251 638
+  incidences at 10^12; his procedure also records q = 2 with n = 1, which `sweep.c` skips
+  because every member is odd: 2 | u would force a witness n < 2, hence u | 2.)
 * **Results.** `data/list_X.txt` contains, for X = 10^12, 10^13 and 10^14, the complete list
   of u < X (u, its witnesses, its factorization); `data/counts_X.txt` gives A(x) on the grid
   x ∈ {1, 1.5, 2, 3, 5, 7}·10^k. SHA-256 hashes are in `data/SHA256SUMS`.
@@ -586,7 +632,8 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 | `Table.lean` | 960 certificates (u, witness, P⁻(u)) generated from our list (`code/gen_lean_table.py`), checked by the kernel; `A_ge_cert2e8 : 960 ≤ A 200000000`. |
 
 All computations are done by the kernel (`decide +kernel`); `native_decide` and `sorry` are
-not used. `lean/CheckAxioms.lean` prints the axioms of every theorem above: only `propext`,
+not used. `lean/CheckAxioms.lean` prints the axioms of the main theorems above (21; the
+auxiliary ones enter through them): only `propext`,
 `Classical.choice` and `Quot.sound`. A full build takes about 10 minutes on one core
 (`Table.lean` 381 s, `Count.lean` 46 s, the other files under a minute each). With the computation of §5, which gives
 A(2·10^8) = 960 (the value certified by erdosproblemaday.com), the lower bound is formal and
