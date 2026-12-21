@@ -278,3 +278,14 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   testigos (1 798 s con 13 hilos).
 - Comprobaciones 7 y 8 de `COMPROBACIONES.md`, ejecutadas tal como están escritas (4 hilos):
   `A(100000000) = 719` e `IDENTICAL`, en menos de un segundo cada una.
+
+### Tercera comprobación del estado de las webs (21-12-2026, 07:35, antes de publicar)
+- erdosproblemaday.com/problem/1073: sigue «Open» (base de datos del 2025-10-05). Solo figura
+  el informe propio del sitio (28-07-2026, PARTIAL).
+- erdosproblemaday.com/submissions: 591 recibidos y 200 publicados, los más recientes del
+  20-12-2026; ninguno sobre #1073.
+- erdosproblemaday.com/submit: los campos del formulario son los que describe
+  `submission/ENVIO.md` (número, tipo, enlaces, texto de hasta 20 000 caracteres, herramientas
+  de hasta 400, nombre, correo, el campo trampa «Website» y la casilla de publicación).
+- mathmining.xyz: #1073 no tiene ninguna gema. Un resultado parcial verificado da un rubí de
+  2 puntos; los siguientes en el mismo problema valen igual o menos.
