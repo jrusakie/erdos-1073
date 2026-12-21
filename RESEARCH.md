@@ -289,3 +289,11 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   de hasta 400, nombre, correo, el campo trampa «Website» y la casilla de publicación).
 - mathmining.xyz: #1073 no tiene ninguna gema. Un resultado parcial verificado da un rubí de
   2 puntos; los siguientes en el mismo problema valen igual o menos.
+
+### Los 960 valores certificados por la web
+- Releído el encargo punto por punto antes de cerrar. El objetivo 2 pide reproducir los 960
+  valores de la web. Su informe publica el recuento, la huella de su certificado y su
+  estructura; nuestra lista reproduce todo lo comprobable: 960 compuestos por debajo de
+  2·10⁸, 241 de ellos en [10⁸, 2·10⁸), 922 semiprimos libres de cuadrados, exactamente 8 no
+  libres de cuadrados y un único testigo cada uno. Término a término ya coincidía con el
+  b-file de OEIS (hasta 7·10¹⁰) y con la lista de Jain. Añadido a la §5 de `proof.md`.

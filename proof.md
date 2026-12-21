@@ -595,7 +595,9 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
      arithmetic: u is composite (its factorization multiplies to u and every factor is prime,
      by a deterministic Miller–Rabin test) and n!+1 ≡ 0 (mod u) for the listed witness n, with
      n < P⁻(u). This certifies membership but not completeness.
-  4. External: the values certified by erdosproblemaday.com (x ≤ 2·10^8), the two OEIS
+  4. External: the values certified by erdosproblemaday.com (x ≤ 2·10^8, and the structure its
+     report gives for the 960 members: 922 squarefree semiprimes, exactly eight that are not
+     squarefree, one witness each, 241 of them in [10^8, 2·10^8)), the two OEIS
      b-files (4 562 terms below 10^10; 10 000 terms up to 7.0·10^10) and [Ja26] (all
      u < 10^12 and their witnesses) are reproduced exactly; A(10^13) agrees with the pending
      OEIS edit. In [Ja26] the second program covered (10^10, 10^12] only for prime factors
