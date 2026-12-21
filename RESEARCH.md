@@ -147,7 +147,10 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   criba (Mertens), que Mathlib v4.34.1 no tiene.
 - La demostración es la clásica de Stewart (raíces del polinomio X(X+1)⋯(X+h−1) − 1), con una
   variante del recuento que evita ordenar las soluciones. Compiló a la primera (44 s) y solo usa
-  los tres axiomas estándar. `check_lean.sh` informa ahora de 15 teoremas.
+  los tres axiomas estándar.
+- Nuevo `lean/Erdos1073/Elementary.lean`: Lema 2 (Ω(n!+1) ≤ n − 1 para n ≥ 2) y Corolario 4
+  (para primos p < q, pq | (p−1)!+1 ⟺ q | (q−p)! − (−1)^{q−p}). `check_lean.sh` informa ahora de
+  17 teoremas.
 
 ### Verificación independiente hasta 10¹³
 - `verify_sweep` v3 a 10¹³: IDÉNTICO al barrido principal (732 657 pares, 177 291 661 648 primos

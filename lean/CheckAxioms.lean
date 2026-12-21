@@ -11,6 +11,8 @@ import Erdos1073
 #print axioms Erdos1073.middle_factorial_sq
 #print axioms Erdos1073.not_dvd_middle_of_mod_four_eq_one
 #print axioms Erdos1073.reflect_odd
+#print axioms Erdos1073.cardFactors_factorial_add_one_le
+#print axioms Erdos1073.mul_dvd_factorial_add_one_iff
 #print axioms Erdos1073.card_shift_le
 #print axioms Erdos1073.card_factorial_eq_cube_le
 #print axioms Erdos1073.card_witnesses_cube_le

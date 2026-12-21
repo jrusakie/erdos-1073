@@ -69,8 +69,8 @@ logarithms are natural.
    a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
    values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
    model's finite-x prediction is within 1.2 % of A(x) for 10^9 ≤ x ≤ 10^14 (§4.2).
-4. **Lean 4 / Mathlib [formal]:** Lemmas 1 and 3 with their consequences, Lemma 6 (the
-   factorial input of Theorem 1) in the exact form J³ ≤ 27N², a verified decision
+4. **Lean 4 / Mathlib [formal]:** Lemmas 1–3 and Corollary 4, Lemma 6 (the factorial
+   input of Theorem 1) in the exact form J³ ≤ 27N², a verified decision
    procedure, A(10^4) = 28 evaluated by the kernel, and 960 ≤ A(2·10^8) from 960
    kernel-checked certificates, all stated for `Erdos1073.A` of formal-conjectures (§6).
 
@@ -81,7 +81,7 @@ p > n. Hence every witness n of a composite u satisfies n < P⁻(u) ≤ √u.
 
 *Proof.* If p ≤ n then p | n!, so p | (n!+1) − n! = 1. ∎
 
-**Lemma 2 (few prime factors) [proved].** For n ≥ 2, Ω(n!+1) ≤ n − 1.
+**Lemma 2 (few prime factors) [proved; formal].** For n ≥ 2, Ω(n!+1) ≤ n − 1.
 
 *Proof.* By Lemma 1 every prime factor is ≥ n+1, so (n+1)^{Ω(n!+1)} ≤ n!+1, and
 n!+1 ≤ (n+1)^{n−1} for n ≥ 2: equality 3 = 3 at n = 2, and inductively
@@ -108,7 +108,7 @@ Three consequences, used in §4 (also in [Ja26, Lemma 2.4] and, for n! ≡ +1, i
   distinct even indices n, p−1−n at most one is a witness. (For p ≡ 3 (mod 4) the middle index
   (p−1)/2 is odd and is its own partner.)
 
-**Corollary 4 [proved].** For primes p < q: pq | (p−1)!+1 ⟺ q | D_{q−p}. Every such pair
+**Corollary 4 [proved; formal].** For primes p < q: pq | (p−1)!+1 ⟺ q | D_{q−p}. Every such pair
 gives a member u = pq of the set counted by A, with witness p−1.
 
 *Proof.* p | (p−1)!+1 by Wilson; apply Lemma 3 to q with n = p−1, j = q−p. ∎
@@ -542,6 +542,7 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 | File | Content |
 |---|---|
 | `Basic.lean` | Lemma 1 (`lt_of_prime_dvd_factorial_add_one`, `witness_lt_minFac`, `witness_mul_self_lt`); Lemma 3 (`factorial_mul_factorial_reflect`, `prime_dvd_factorial_add_one_iff`); the middle index (`middle_factorial_sq`, `not_dvd_middle_of_mod_four_eq_one`); odd pairs (`reflect_odd`). |
+| `Elementary.lean` | Lemma 2 (`cardFactors_factorial_add_one_le`, with `factorial_add_one_le_pow`) and Corollary 4 (`mul_dvd_factorial_add_one_iff`, stated with D_{q−p} = (q−p)! − (−1)^{q−p} in ℤ). |
 | `Stewart.lean` | Lemma 6 in the exact form J³ ≤ 27N² for every residue and every interval [a, a+N) with a + N ≤ p (`card_factorial_eq_cube_le`), its root-counting step (`card_shift_le`), and g(p)³ ≤ 27p² (`card_witnesses_cube_le`). |
 | `Decide.lean` | A decision procedure `memB` (trial division for P⁻(u), then a loop testing u ∣ n!+1 for n < P⁻(u)), proved correct (`memB_iff`), and `A_eq_card`: A x is the cardinality of a decidable finite set. |
 | `Count.lean` | `A_10000 : A 10000 = 28`, by kernel evaluation of `memB` on all u < 10^4. |
@@ -551,11 +552,12 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 All computations are done by the kernel (`decide +kernel`); `native_decide` and `sorry` are
 not used. `lean/CheckAxioms.lean` prints the axioms of every theorem above: only `propext`,
 `Classical.choice` and `Quot.sound`. A full build takes about 10 minutes on one core
-(`Table.lean` 381 s, `Count.lean` 46 s, `Stewart.lean` 44 s). With the computation of §5, which gives
+(`Table.lean` 381 s, `Count.lean` 46 s, `Stewart.lean` and `Elementary.lean` under a
+minute each). With the computation of §5, which gives
 A(2·10^8) = 960 (the value certified by erdosproblemaday.com), the lower bound is formal and
 the upper bound rests on §5.
 
-Not formalized: Lemma 2, Lemma 5, Fact 7, Lemma 8 and Theorem 1. Mathlib v4.34.1 contains
+Not formalized: Lemma 5, Fact 7, Lemma 8 and Theorem 1. Mathlib v4.34.1 contains
 Chebyshev's bounds for θ and π (`Mathlib/NumberTheory/Chebyshev.lean`) but neither the prime
 number theorem nor Mertens' theorems, which the proof of Theorem 1 uses. Lemma 6 is the
 input of Theorem 1 that is specific to factorials; the rest of the proof is sieve-theoretic
