@@ -11,7 +11,7 @@
  * sums or Lucy tables of model.c is used.
  *
  * Output: the format of code/bin/model (E2 Esq E3 E4 E5 E6 Etotal for W, then the same for W0)
- * for x on the grid {1, 2, 5} * 10^k up to X.  Single-threaded; about a minute for X = 2e9.
+ * for x on the grid {1, 2, 5} * 10^k up to X.  Single-threaded; about 25 s for X = 2e9.
  *
  * Usage: model_naive X       Compile: clang -O3 -o code/bin/model_naive code/model_naive.c -lm
  */

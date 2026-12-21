@@ -2,8 +2,8 @@
 
 Every statement is labelled **[proved]** (complete proof here), **[cited]** (published result,
 reference given), **[heuristic]** (not a proof), **[computed]** (reproducible with `code/`,
-see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the four
-previous drafts are `notes/review_proof_1.md` to `notes/review_proof_4.md`; the working diary
+see §5) or **[formal]** (checked by the Lean kernel, §6). The referee reports on the five
+previous drafts are `notes/review_proof_1.md` to `notes/review_proof_5.md`; the working diary
 is `RESEARCH.md`.
 
 ## 0. The question, prior work, and what is new
@@ -356,22 +356,26 @@ n = (q−1)/2 < p) contribute in the ratio 8 : 8 : 2 : (2√2−2) asymptoticall
 
 We re-derived the families and the constant independently; the first draft's constant 16
 missed the two half-factorial families. The condition n!+1 ≥ u only affects the indices
-with n! < x, of which there are O(log x/loglog x), and changes the total by
-O((log x)²/loglog x). Integers with Ω(u) ≥ 3 contribute x^{1/3+o(1)}. Both effects are
-negligible asymptotically but noticeable at finite x (§4.2).
+with n! < x, of which there are O(log x/loglog x); index n changes the total by
+O(log x/log(n+1)), so the condition changes it by O((log x/loglog x)²). Integers with
+Ω(u) ≥ 3 contribute x^{1/3+o(1)}. Both effects are negligible asymptotically but noticeable
+at finite x (§4.2).
 
 **Relation to [Ja26].** The leading-order model (the four families and the constant) is
-Jain's. His finite-x sum F(x) ([Ja26, §5], the formula before his Table 1; our reading, since
-the text layer of the PDF garbles its layout) differs from our E(x) = Σ_{u<x} W(u) in five
-conventions:
+Jain's. His finite-x sum F(x) ([Ja26, §5], the formula before his Table 1) is garbled in the
+text layer of the PDF; our reading is written out in the header of `code/jain_F.c`, and it
+reproduces his Table 1 to the printed digit at x = 10^4, …, 10^9. It differs from our
+E(x) = Σ_{u<x} W(u) in five conventions:
 1. he uses 1/((p−1)(q−1)) for a generic n, 1/(q−1) for the Wilson family, and 1/(2(q−1)) and
    1/(2(p−1)) for the two half-factorial families, where we use 1/(pq), 1/q, 1/(2q) and 1/(2p);
-2. his generic count R(p,q) includes n = p−1 and n = (p−1)/2, on top of the family terms; we
-   count every index once;
+2. his generic count R(p,q) counts every n < p with n!+1 ≥ pq, including n = p−1,
+   n = (p−1)/2 and n = (q−1)/2, on top of the family terms; we count every index once;
 3. he makes no correction for q ≡ 1 (mod 4), where n = (q−1)/2 is never a witness
    (((q−1)/2)!² ≡ −1 (mod q)); we set P_q((q−1)/2) = 0 there;
 4. he omits Ω(u) ≥ 3, which we include with the rule p^{−(e−1)};
-5. both sums impose n!+1 ≥ u (he does it through R(p,q) and indicator functions).
+5. both sums impose n!+1 ≥ u (he does it through R(p,q) and indicator functions), except his
+   term for n = (q−1)/2, which has no such condition. Since his sum runs over all primes, that
+   term adds 1/2 for u = 6 and 1/8 for u = 35, neither of which can have a witness.
 
 ### 4.2 Finite-x comparison with the data [computed]
 
@@ -404,7 +408,11 @@ On the full grid {1, 2, 5}·10^k with 10^9 ≤ x ≤ 10^14 (16 points), |A/E −
 1.72 % (at x = 10^9), at most 0.98 % from 10^11 on and at most 0.45 % from 10^12 on; at the
 powers of ten from 10^9 it is 1.72, 1.17, 0.98, 0.45, 0.18 and 0.08 %. The observed products
 pq are 0.994–1.013 times E₂ on this grid. The members with Ω(u) ≥ 3 are 0.93–1.10 times
-E_{≥3} = E₃ + E₄ + E₅ + E_{≥6}, with no trend; these counts are small (44 to 689).
+E_{≥3} = E₃ + E₄ + E₅ + E_{≥6}; from 2·10^12 on the ratio is 1.05–1.10. At 10^14 the excess
+is 2.5 Poisson standard deviations (689 against 627.5; by Ω, 648 against 599.9 for Ω = 3 and
+41 against 27.6 for Ω ≥ 4), and on the disjoint range [10^12, 10^14) it is 2.8 (469 against
+412.9). We leave its origin open: a fluctuation, the rule p^{−(e−1)} for prime powers, or
+dependence between the conditions for three or more primes.
 
 *The condition n!+1 ≥ u.* Without it the sum (E⁰ below; the version of our previous draft)
 is larger by T(x) = E⁰(x) − E(x):
@@ -415,15 +423,24 @@ is larger by T(x) = E⁰(x) − E(x):
 | T/E⁰ | 2.18 % | 1.08 % | 0.51 % | 0.23 % | 0.10 % | 0.04 % |
 | part of T with Ω(u) ≥ 3 | 18.8 | 24.4 | 30.4 | 36.9 | 43.9 | 51.6 |
 
-E⁰ is within 1.48 % of A on the same grid, slightly closer than E at 10^9 and 10^10. But it
-counts indices that cannot be witnesses, and its Ω ≥ 3 part is a third too large there: the
-observed counts are 0.75 of it at 10^9 and 10^10 (and 0.71–1.01 times it on the grid).
+E⁰ is within 1.48 % of A on the same grid, and closer to A than E at 10 of the 16 points
+(0.50 % against 1.72 % at 10^9, 0.08 % against 1.17 % at 10^10): there, its impossible Ω = 2
+part happens to fill the excess of observed products pq. The data do not separate the two
+models. The totals cannot, since T(x) is below √E(x), one Poisson standard deviation, at
+every grid point. The counts with Ω(u) ≥ 3 point both ways: at 10^9 and 10^10 the observed
+44 and 72 are 1.9 and 2.4 standard deviations below E⁰'s part (58.9 and 95.9) and close to
+E's (40.1 and 71.6), but at 10^14 the observed 689 is 0.4 standard deviations above E⁰'s part
+(679.1) and 2.5 above E's. We use E because the terms it drops cannot occur: by Lemma 1 the
+only member divisible by 5 is 25 (a witness of u = 5m is at most 4, so u ≤ 4!+1 = 25), yet
+E⁰ gives every u = 5m a positive weight.
 
 *Comparison with [Ja26].* With n!+1 ≥ u on both sides, our Ω = 2 part E₂ + E_sq is
 1 765.8, 4 437.6, 11 365.0 and 29 636.6 at x = 10^9, …, 10^12. Jain's F(x) is 1 771.4,
-4 443.8, 11 371.8 and 29 643.9 [Ja26, Table 1], higher by 0.32, 0.14, 0.06 and 0.02 %. A nearly
-constant offset of 5.6–7.3 units is what conventions 1–3 of §4.1 produce, since each changes
-the weight of a pair by O(1/(pq)). [Ja26] also reports an earlier evaluation without the
+4 443.8, 11 371.8 and 29 643.9 [Ja26, Table 1], higher by 0.32, 0.14, 0.06 and 0.02 %. Of the
+offset (5.6 units at 10^9, 6.2 at 10^10), the untruncated term of convention 5 contributes
+0.625 (`code/jain_F.c`) and conventions 1–3 the rest, 5.0 and 5.6 units; each of them changes
+the weight of a pair by O(1/(pq)). At 10^11 and 10^12 his values also include his Mertens
+approximation for q > 5·10^9. [Ja26] also reports an earlier evaluation without the
 truncation conditions; it is not specified enough to compare.
 
 The asymptotic formula itself is still far off at this height: (16+2√2)√x/(log x)² is about
@@ -516,10 +533,10 @@ parameter).
 
 The class p ≡ 1 (mod 4) shows a deviation of 2–3σ in the range (10^6, 3.16·10^6] (largest
 bins: z = −2.1 at g = 5, +2.7 at g = 6), reproduced by an independent implementation.
-It does not persist in (3.16·10^6, 10^7), where the sample is three times larger, and 0.003
-is the smallest of eight p-values from disjoint subsamples (four ranges, two classes), 0.027
-after Bonferroni's correction; we read it as a fluctuation, but its origin is not
-established. [BHT13, Table 1] report a close fit of
+Its p-value 0.003 is the smallest of eight from disjoint subsamples (four ranges, two
+classes); Bonferroni's correction makes it 0.027, still below 0.05. We read it as a
+fluctuation because it does not persist in (3.16·10^6, 10^7), where the sample is three times
+larger, and the pooled p-value is 0.18; but its origin is not established. [BHT13, Table 1] report a close fit of
 the companion count N⁺(p) for all primes below 10^8.
 
 (`code/pairstats.py` also checks on the data the structural facts of Lemma 3: Wilson's

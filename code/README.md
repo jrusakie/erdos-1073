@@ -13,6 +13,7 @@ clang -O3 -Wall -Wextra -pthread -o code/bin/brute code/brute.c
 clang -O3 -Wall -Wextra -pthread -o code/bin/check_table code/check_table.c
 clang -O3 -Wall -Wextra -o code/bin/model code/model.c -lm
 clang -O3 -Wall -Wextra -o code/bin/model_naive code/model_naive.c -lm
+clang -O2 -Wall -Wextra -o code/bin/jain_F code/jain_F.c -lm
 clang -O2 -Wall -Wextra -o code/bin/check_remark43 code/check_remark43.c
 clang -O2 -Wall -Wextra -o code/bin/prime_counts code/prime_counts.c -lm
 ```
@@ -48,6 +49,7 @@ M5 Pro: `sweep` with 14 threads X = 10^12 in 24 s, 10^13 in 4.4 min, 10^14 in 44
 | `model_naive.c` | Naive reference for `model.c` up to 4·10^9: factors every u < X with a segmented sieve and evaluates W(u) from its definition. `model_naive X` (2·10^9: about 25 s). |
 | `model_check.py` | Regression test of `model.c`: every column against a direct summation of W(u) over all u < x at x = 10^5 and 10^6; with `--deep`, also against `model_naive` at every grid point up to 2·10^9, with T0 = 10^8 and T0 = 10^5 (Lucy tables). Prints `MODEL CHECK OK`. |
 | `model_table.py` | The tables of §4.2 from the model output and a list: `model_table.py data/model_1e14.txt data/list_100000000000000.txt`. |
+| `jain_F.c` | Jain's finite sum F(x) ([Ja26, §5]) as we read it (formula in the header), for x = 10^4, …, 10^9; it reproduces his Table 1 (§4.1). `jain_F [XMAX]` (a few seconds). |
 | `pairstats.py` | From a pair file: exact g(p) for all p ≤ √X, its distribution vs the model (§4.3) with χ² by class and range, the middle-index fraction, structural checks of Lemma 3 (Wilson, odd pairs, even pairs, middle index), and N(y); also [BHT13, Table 2] up to √X. `pairstats.py PAIRS X`. |
 | `check_remark43.c` | Remark 4.3 checked directly (n! mod p for every n): all cases of the proof and both identities for every prime 5 ≤ p ≤ P, BHT's count of primes below 10^4 with N⁺(p) = 0 and their Table 2 up to 10^5; with a pair file, also g(p) against the pairs. `check_remark43 [P] [PAIRS]` (P = 5·10^5: about a minute). |
 | `prime_counts.c` | Lucy_Hedgehog's method: π((X−1)/2) − 1 (the prime count `verify_sweep` must report) and the number of pairs Σ_q min(q−1, ⌊(X−1)/q⌋), for X = 10^9, …, XMAX. `prime_counts [XMAX]` (10^14: about 11 s). |
@@ -58,7 +60,7 @@ M5 Pro: `sweep` with 14 threads X = 10^12 in 24 s, 10^13 in 4.4 min, 10^14 in 44
 |---|---|
 | `gen_lean_table.py` | Writes `lean/Erdos1073/Table.lean` (kernel certificates for every u below a bound) from a list. |
 | `check_lean_defs.sh` | Checks that `lean/Erdos1073/Defs.lean` has the exact formal-conjectures definitions (needs network). |
-| `check_lean.sh` | Builds `lean/` and checks with `lean/CheckAxioms.lean` that every theorem uses only `propext`, `Classical.choice` and `Quot.sound`; prints `LEAN OK`. |
+| `check_lean.sh` | Builds `lean/` and checks with `lean/CheckAxioms.lean` that the main theorems (21; the auxiliary ones enter through them) use only `propext`, `Classical.choice` and `Quot.sound`; prints `LEAN OK`. |
 
 ## Checks for non-specialists
 

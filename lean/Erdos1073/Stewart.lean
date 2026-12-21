@@ -5,9 +5,10 @@ import Erdos1073.Basic
 
 For a prime `p`, a residue `c : ZMod p` and an interval `[a, a + N)` with `a + N ≤ p`, the number
 `J` of `n` in the interval with `n ! ≡ c (mod p)` satisfies `J ^ 3 ≤ 27 * N ^ 2`, that is
-`J ≤ 3 N^{2/3}` (`card_factorial_eq_cube_le`). With `c = -1`, `a = 0`, `N = p` this is the bound
-`g(p) ^ 3 ≤ 27 p ^ 2` for the number `g(p)` of witnesses of `p` used in Theorem 1
-(`card_witnesses_cube_le`). The bound is due to Stewart [St04] and Garaev–Luca–Shparlinski
+`J ≤ 3 N^{2/3}` (`card_factorial_eq_cube_le`). With `c = -1`, `a = 0`, `N = p` it bounds the
+number of `n ∈ [0, p)` with `p ∣ n ! + 1` (`card_witnesses_cube_le`); for odd `p` this is the
+number `g(p)` of witnesses of `p` used in Theorem 1, and `g_cube_le` (`Lemma5.lean`) states
+`g(p) ^ 3 ≤ 27 p ^ 2` for `g` itself. The bound is due to Stewart [St04] and Garaev–Luca–Shparlinski
 [GLS04]; this file only machine-checks the classical argument:
 
 * if `s` and `s + h` (`h ≥ 1`) are both solutions, then `s ! * (s + 1) ⋯ (s + h) = (s + h) !`,
@@ -188,8 +189,9 @@ theorem card_factorial_eq_cube_le (p : ℕ) [hp : Fact p.Prime] (c : ZMod p) (a 
     _ = 27 * (H ^ 3) ^ 2 := by ring
     _ ≤ 27 * N ^ 2 := Nat.mul_le_mul_left 27 (Nat.pow_le_pow_left hH1 2)
 
-/-- Lemma 6 for `λ = -1`: the number `g(p)` of witnesses of a prime `p` (all of them are `< p`,
-by Lemma 1) satisfies `g(p) ^ 3 ≤ 27 * p ^ 2`, i.e. `g(p) ≤ 3 p^{2/3}`. -/
+/-- Lemma 6 for `λ = -1`: the number `J` of `n ∈ [0, p)` with `p ∣ n ! + 1` satisfies
+`J ^ 3 ≤ 27 * p ^ 2`, i.e. `J ≤ 3 p^{2/3}`. For odd `p` (where `n = 0` is not a witness) `J` is the
+number `g(p)` of witnesses of `p`; `g_cube_le` (`Lemma5.lean`) states the bound for `g` itself. -/
 theorem card_witnesses_cube_le (p : ℕ) [hp : Fact p.Prime] :
     ((Finset.range p).filter (fun n => p ∣ n ! + 1)).card ^ 3 ≤ 27 * p ^ 2 := by
   have key := card_factorial_eq_cube_le p (-1) 0 p (by omega)

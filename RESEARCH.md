@@ -224,7 +224,7 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   U…). El exceso T(x) vale 40,3 en 10⁹ (2,2 %) y 89,8 en 10¹⁴ (0,04 %). Con el modelo
   truncado: diferencia máxima con A de 1,72 % en la malla desde 10⁹ (en 10⁹), 0,98 % desde
   10¹¹ y 0,45 % desde 10¹²; en las potencias de diez 1,72, 1,17, 0,98, 0,45, 0,18 y 0,08 %.
-  El término con Ω ≥ 3 queda entre 0,93 y 1,10 veces lo observado, sin tendencia (antes
+  Lo observado con Ω ≥ 3 queda entre 0,93 y 1,10 veces el término previsto (antes
   sobraba un tercio en 10⁹–10¹⁰). Sustituye las cifras de la sección anterior.
 - Las sumas Σ1/q por encima de 10⁸ ya no usan Mertens: salen de tablas de Lucy en coma
   flotante (como `prime_counts.c`, con peso 1/q), comprobadas al arrancar contra la criba
@@ -241,6 +241,29 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   0,02 % por debajo de su F(x) en 10⁹–10¹². §4.1 enumera las cinco diferencias; README,
   `body.md` y la cabecera de `model.c` dicen «nuestra versión del modelo».
 - Detalles corregidos: B^∓ definido en la Observación 4.3; versión formal del Lema 6 (para p
-  impar; `g_cube_le` lo da para g); §6 «de los teoremas principales»; Bonferroni (0,0033 × 8 =
+  impar; `g_cube_le` lo da para g); §6 «de los teoremas principales»; Bonferroni (0,00334 × 8 =
   0,027) en §4.3 y en `body.md`; 14 hilos (no 13) en la ejecución principal de 10¹⁴;
   `prime_counts` tarda unos 11 s.
+
+### Quinta revisión adversarial (`notes/review_proof_5.md`)
+- Veredicto: 0 errores fatales, 0 graves, 2 menores y 8 detalles. Todo lo de la revisión 4
+  está resuelto. El revisor reprodujo `model.c` por tres vías propias: suma directa hasta 10¹⁰
+  (las 14 columnas), T(x) por otro método hasta 10¹⁴ (diferencia ≤ 2·10⁻⁶) y tablas de Lucy
+  en doble-doble (diferencia ≤ 2·10⁻¹³).
+- **Menor 1: E⁰ (sin truncar) está más cerca de A que E en 10 de los 16 puntos.** El texto
+  decía «ligeramente más cerca en 10⁹ y 10¹⁰». Corregido. El revisor proponía apoyar E en los
+  recuentos con Ω ≥ 3, pero al comprobarlo vi que en 10¹⁴ favorecen a E⁰ (689 observados
+  frente a 679,1 y 627,5). El texto dice ahora que los datos no separan los dos modelos, y que
+  usamos E porque lo que quita no puede ocurrir (por ejemplo, el único miembro múltiplo de 5
+  es 25).
+- **Menor 2: el término de Jain para n = (q−1)/2 no lleva la condición n!+1 ≥ u.** Con esa
+  lectura, su fórmula reproduce su Tabla 1 con todas las cifras impresas. Lo comprobé con un
+  programa propio, `code/jain_F.c`: 18,47, 49,51, 122,85, 297,06, 720,01 y 1 771,43 de 10⁴ a
+  10⁹. Ese término aporta 0,625 (u = 6 y u = 35); las convenciones 1–3 explican el resto de la
+  diferencia (5,0 de 5,6 unidades en 10⁹). Convenciones 2 y 5 reescritas.
+- Detalles: cota O((log x/loglog x)²) para el efecto del truncamiento; el exceso con Ω ≥ 3
+  desde 2·10¹² (2,5σ en 10¹⁴, 2,8σ en [10¹², 10¹⁴)) se describe y su origen queda abierto;
+  Bonferroni deja 0,027 < 0,05, así que la lectura de fluctuación se apoya en el rango mayor y
+  en el p-valor conjunto; docstrings de `Stewart.lean` (recompilado: LEAN OK); fila de
+  `check_lean.sh`; tiempo de `model_naive`; dos erratas de este diario. El tiempo de 10¹⁴ del
+  verificador se anotará cuando termine.
