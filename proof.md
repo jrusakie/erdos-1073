@@ -69,8 +69,9 @@ logarithms are natural.
    a conjectural answer to Hardy–Subbarao's Problems C and D. We test it against the exact
    values of g(p) for all 664 579 primes p < 10^7 (§4.3), and we test [Ja26, Conj. 5.2]: the
    model's finite-x prediction is within 1.2 % of A(x) for 10^9 ≤ x ≤ 10^14 (§4.2).
-4. **Lean 4 / Mathlib [formal]:** Lemmas 1–3 and Corollary 4, Lemma 6 (the factorial
-   input of Theorem 1) in the exact form J³ ≤ 27N², a verified decision
+4. **Lean 4 / Mathlib [formal]:** Lemmas 1–3 and Corollary 4, the counting Lemma 5 and
+   Lemma 6 (the two inputs of Step 1 of Theorem 1; Lemma 6 in the exact form J³ ≤ 27N²), a
+   verified decision
    procedure, A(10^4) = 28 evaluated by the kernel, and 960 ≤ A(2·10^8) from 960
    kernel-checked certificates, all stated for `Erdos1073.A` of formal-conjectures (§6).
 
@@ -121,7 +122,7 @@ fourth term of A256519, after 25 = 5², 121 = 11², 169 = 13²).
 
 ### 2.1 Counting through the least prime factor
 
-**Lemma 5 [proved].** Let s ≥ 2 and Y ≥ 2. Let H_s(Y) be the number of composite u that
+**Lemma 5 [proved; formal].** Let s ≥ 2 and Y ≥ 2. Let H_s(Y) be the number of composite u that
 have a witness, with Ω(u) = s and P⁻(u) < Y. Then
 
   H_s(Y) ≤ Σ_{p < Y, p prime} g(p) · C(p+s−4, s−1).
@@ -515,7 +516,7 @@ witnesses, and p ≡ 1 (mod 4) never has the middle witness. There are 0 violati
   | 10^11 | 87 506 | 11 602 | identical | — | — |
   | 10^12 | 251 637 | 29 985 | identical | — | — |
   | 10^13 | 732 657 | 78 773 | identical | — | all 78 773 |
-  | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | [[CT14]] |
+  | 10^14 | 2 144 567 | 211 588 | [[V14]] | — | all 211 588 |
 
   ("Identical": the two pair lists, data lines only, have the same SHA-256 and the prime
   counts agree; every run, including the superseded ones, is in `data/verification.log`.
@@ -543,6 +544,7 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 |---|---|
 | `Basic.lean` | Lemma 1 (`lt_of_prime_dvd_factorial_add_one`, `witness_lt_minFac`, `witness_mul_self_lt`); Lemma 3 (`factorial_mul_factorial_reflect`, `prime_dvd_factorial_add_one_iff`); the middle index (`middle_factorial_sq`, `not_dvd_middle_of_mod_four_eq_one`); odd pairs (`reflect_odd`). |
 | `Elementary.lean` | Lemma 2 (`cardFactors_factorial_add_one_le`, with `factorial_add_one_le_pow`) and Corollary 4 (`mul_dvd_factorial_add_one_iff`, stated with D_{q−p} = (q−p)! − (−1)^{q−p} in ℤ). |
+| `Lemma5.lean` | Lemma 5 (`card_le_sum_g_choose`: every finite set of composite u with a witness, Ω(u) = s ≥ 2 and P⁻(u) < Y has at most Σ_{p<Y} g(p)·C(p+s−4, s−1) elements, with g exactly as in §0); the count of multisets (`card_finset_sym`); g(p)³ ≤ 27p² (`g_cube_le`). |
 | `Stewart.lean` | Lemma 6 in the exact form J³ ≤ 27N² for every residue and every interval [a, a+N) with a + N ≤ p (`card_factorial_eq_cube_le`), its root-counting step (`card_shift_le`), and g(p)³ ≤ 27p² (`card_witnesses_cube_le`). |
 | `Decide.lean` | A decision procedure `memB` (trial division for P⁻(u), then a loop testing u ∣ n!+1 for n < P⁻(u)), proved correct (`memB_iff`), and `A_eq_card`: A x is the cardinality of a decidable finite set. |
 | `Count.lean` | `A_10000 : A 10000 = 28`, by kernel evaluation of `memB` on all u < 10^4. |
@@ -552,16 +554,15 @@ formal-conjectures). `Erdos1073/Defs.lean` contains the definitions of `Nat.Comp
 All computations are done by the kernel (`decide +kernel`); `native_decide` and `sorry` are
 not used. `lean/CheckAxioms.lean` prints the axioms of every theorem above: only `propext`,
 `Classical.choice` and `Quot.sound`. A full build takes about 10 minutes on one core
-(`Table.lean` 381 s, `Count.lean` 46 s, `Stewart.lean` and `Elementary.lean` under a
-minute each). With the computation of §5, which gives
+(`Table.lean` 381 s, `Count.lean` 46 s, the other files under a minute each). With the computation of §5, which gives
 A(2·10^8) = 960 (the value certified by erdosproblemaday.com), the lower bound is formal and
 the upper bound rests on §5.
 
-Not formalized: Lemma 5, Fact 7, Lemma 8 and Theorem 1. Mathlib v4.34.1 contains
-Chebyshev's bounds for θ and π (`Mathlib/NumberTheory/Chebyshev.lean`) but neither the prime
-number theorem nor Mertens' theorems, which the proof of Theorem 1 uses. Lemma 6 is the
-input of Theorem 1 that is specific to factorials; the rest of the proof is sieve-theoretic
-counting.
+Not formalized: Fact 7, Lemma 8 and Theorem 1 itself. Mathlib v4.34.1 contains Chebyshev's
+bounds for θ and π (`Mathlib/NumberTheory/Chebyshev.lean`) but neither the prime number
+theorem nor Mertens' theorems, which Fact 7, Lemma 8 and Steps 2–3 of the proof use. The
+inputs of Theorem 1 that are specific to factorials, Lemmas 1, 2, 5 and 6, are all formal;
+what remains is the classical density estimate and the asymptotic bookkeeping.
 
 ## References
 

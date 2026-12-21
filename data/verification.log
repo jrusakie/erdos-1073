@@ -49,3 +49,4 @@ X=10^9    u=1837 list=2e410711fde08ead brute=2e410711fde08ead -> IDENTICAL (62 s
 ## 3. Certificates of the final tables (check_table.c)
 
 data/list_10000000000000.txt  X=10^13: 78773 rows, 0 failures, expected count 78773: OK
+data/list_100000000000000.txt X=10^14: 211588 rows, 0 failures, expected count 211588: OK

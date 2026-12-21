@@ -62,8 +62,8 @@ depende cada teorema:
 ./code/check_lean.sh
 ```
 
-La última línea debe ser `LEAN OK: 17 theorems, axioms propext, Classical.choice, Quot.sound only`.
-Significa que los 17 teoremas solo usan los tres axiomas estándar de Lean: no hay huecos
+La última línea debe ser `LEAN OK: 20 theorems, axioms propext, Classical.choice, Quot.sound only`.
+Significa que los 20 teoremas solo usan los tres axiomas estándar de Lean: no hay huecos
 (`sorry`) ni atajos que se salten la revisión (`native_decide`). La primera vez descarga
 unos 8 GB de Mathlib, la biblioteca matemática de Lean.
 

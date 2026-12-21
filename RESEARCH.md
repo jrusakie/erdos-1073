@@ -149,11 +149,29 @@ erdosproblemaday.com. El texto matemático está en `proof.md`, el código en `c
   variante del recuento que evita ordenar las soluciones. Compiló a la primera (44 s) y solo usa
   los tres axiomas estándar.
 - Nuevo `lean/Erdos1073/Elementary.lean`: Lema 2 (Ω(n!+1) ≤ n − 1 para n ≥ 2) y Corolario 4
-  (para primos p < q, pq | (p−1)!+1 ⟺ q | (q−p)! − (−1)^{q−p}). `check_lean.sh` informa ahora de
-  17 teoremas.
+  (para primos p < q, pq | (p−1)!+1 ⟺ q | (q−p)! − (−1)^{q−p}).
+- Nuevo `lean/Erdos1073/Lemma5.lean`: el Lema 5, el ingrediente nuevo del Teorema 1. Todo
+  conjunto finito de compuestos u con testigo, Ω(u) = s ≥ 2 y P⁻(u) < Y tiene a lo sumo
+  Σ_{p<Y} g(p)·C(p+s−4, s−1) elementos, con g definida exactamente como en `proof.md`. También
+  g(p)³ ≤ 27p². Con esto, todas las piezas del Teorema 1 propias de los factoriales (Lemas 1, 2,
+  5 y 6) están formalizadas; falta solo la parte de criba (Hecho 7, Lema 8 y los pasos 2–3), que
+  necesita los teoremas de Mertens. `check_lean.sh` informa ahora de 20 teoremas.
 
 ### Verificación independiente hasta 10¹³
 - `verify_sweep` v3 a 10¹³: IDÉNTICO al barrido principal (732 657 pares, 177 291 661 648 primos
   procesados, 1 232 s con 13 hilos).
 - Fuerza bruta a 10⁹: idéntica (1 837 compuestos). `check_table` a 10¹³: 78 773 filas, 0 fallos.
+
+### Segunda comprobación del estado de las webs (21-12-2026, de madrugada)
+- erdosproblems.com/1073 rechaza las descargas automáticas (403); no se ha podido leer.
+- erdosproblemaday.com/problem/1073: «Open», base de datos actualizada el 2025-10-05. Solo
+  figura el informe propio del sitio (28-07-2026, PARTIAL, A(x) ≤ (1+o(1))x/loglog x y
+  A(2·10⁸) = 960). No menciona cotas de tipo x/log x.
+- erdosproblemaday.com/submissions: ningún envío visible sobre #1073 (569 recibidos, 200
+  publicados; los más recientes, del 20-12-2026).
+- mathmining.xyz: un rubí es un resultado parcial verificado por erdosproblemaday; el primero
+  de cada problema vale 2 puntos, el 2.º y el 3.º 1 punto, los cuatro siguientes 0,5 y los cinco
+  siguientes 0,3 (máximo 7,5 por problema). Las entregas anónimas no entran en la
+  clasificación; hay que firmar siempre con el mismo nombre. La verificación de la cuenta es
+  manual: usuario de GitHub y enlace a una entrega propia que aporte un repositorio propio.
 
