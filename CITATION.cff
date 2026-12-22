@@ -3,7 +3,7 @@ message: "If you use this work, please cite it as below."
 title: "Erdős Problem #1073: composite divisors of n! + 1 (partial results)"
 abstract: "An upper bound for A(x), exact values up to 10^14, a tested heuristic and Lean 4 lemmas. The problem remains open. Produced with AI assistance (Claude, Anthropic); see the README. Not peer reviewed."
 authors:
-  - family-names: Rusakiewicz
+  - family-names: Rusakiewicz Serna
     given-names: Juan
     alias: jrusakie
 date-released: "2026-12-21"

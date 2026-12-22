@@ -58,7 +58,7 @@ labelled proved, cited, heuristic, computed or formal.
 ## How this was made
 
 The research, the code, the computations, the Lean formalization and the literature survey
-were done by Claude Opus 5.5 (Anthropic), working in Claude Code, at the request of Juan
-Rusakiewicz (@jrusakie). Each draft of `proof.md` was reviewed by a separate Claude Opus 5.5
+were done by Claude Opus 5.5 (Anthropic), working in Claude Code, at the request of
+Juan Rusakiewicz Serna (@jrusakie). Each draft of `proof.md` was reviewed by a separate Claude Opus 5.5
 instance acting as an adversarial referee (`notes/review_proof_*.md`), and every reported
 problem was addressed. The work has not been peer reviewed by humans.
