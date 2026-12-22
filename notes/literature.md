@@ -1,6 +1,6 @@
 # Erdős #1073: estado y bibliografía
 
-**Consulta:** 21-12-2026. **Alcance:** investigación de solo lectura. No se publicó nada, no se inició sesión en ningún sitio y no se usó git. Encargo del hilo coordinador del proyecto (T3, 27e36615).
+Bibliografía y estado del problema a 21 de diciembre de 2026.
 
 **Leyenda de verificación**
 
@@ -40,7 +40,7 @@ Páginas descargadas con curl: https://www.erdosproblems.com/1073, `/forum/discu
 
 - **Enunciado literal:** "Let $A(x)$ count the number of composite $u<x$ such that $n!+1\equiv 0\pmod{u}$ for some $n$. Is it true that $A(x)\leq x^{o(1)}$?"
 - **Notas literales:**
-  - "A question of Erdős raised in discussions with Hardy and Subbarao [HaSu02]. The sequence of such $u$ begins\[25,121,169,437,\ldots\]and is A256519 in the OEIS."
+  - "A question of Erdős raised in discussions with Hardy and Subbarao [HaSu02]. The sequence of such $u$ begins $25,121,169,437,\ldots$ and is A256519 in the OEIS."
   - "Wilson's theorem states that $u$ is prime if and only if $(u-1)!+1\equiv 0\pmod{u}$."
   - "This is mentioned in problem A2 of Guy's collection."
   - "Additional thanks to: Stijn Cambie and Wouter van Doorn"
